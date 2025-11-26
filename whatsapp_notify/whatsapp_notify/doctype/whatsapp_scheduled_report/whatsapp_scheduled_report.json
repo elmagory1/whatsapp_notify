@@ -1,0 +1,201 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:report_name",
+ "creation": "2024-11-26 22:30:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "report_name",
+  "report_type",
+  "column_break_3",
+  "frequency",
+  "send_time",
+  "section_break_6",
+  "filters",
+  "section_break_8",
+  "recipients",
+  "section_break_10",
+  "message_template",
+  "column_break_12",
+  "file_format",
+  "letter_head",
+  "section_break_15",
+  "last_sent",
+  "next_scheduled",
+  "column_break_18",
+  "total_sent",
+  "last_error"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "report_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Report Name",
+   "options": "Report",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "report_type",
+   "fieldtype": "Data",
+   "label": "Report Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Daily",
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Frequency",
+   "options": "Daily\nWeekly\nMonthly\nCustom",
+   "reqd": 1
+  },
+  {
+   "default": "09:00:00",
+   "description": "Time to send the report (24-hour format)",
+   "fieldname": "send_time",
+   "fieldtype": "Time",
+   "label": "Send Time"
+  },
+  {
+   "fieldname": "section_break_6",
+   "fieldtype": "Section Break",
+   "label": "Report Filters"
+  },
+  {
+   "description": "JSON format filters for the report. Example: {\"company\": \"My Company\", \"from_date\": \"2024-01-01\"}",
+   "fieldname": "filters",
+   "fieldtype": "Code",
+   "label": "Filters (JSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "section_break_8",
+   "fieldtype": "Section Break",
+   "label": "Recipients"
+  },
+  {
+   "fieldname": "recipients",
+   "fieldtype": "Table",
+   "label": "Recipients",
+   "options": "WhatsApp Report Recipient",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_10",
+   "fieldtype": "Section Break",
+   "label": "Message Settings"
+  },
+  {
+   "default": "📊 *{report_name}*\n\n📅 التاريخ: {date}\n📁 النوع: {format}\n\n{summary}\n\nتم إنشاء التقرير بنجاح.",
+   "description": "Use {report_name}, {date}, {format}, {summary} as placeholders",
+   "fieldname": "message_template",
+   "fieldtype": "Long Text",
+   "label": "Message Template"
+  },
+  {
+   "fieldname": "column_break_12",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "XLSX",
+   "description": "XLSX and CSV formats work best for WhatsApp attachments",
+   "fieldname": "file_format",
+   "fieldtype": "Select",
+   "label": "File Format",
+   "options": "XLSX\nCSV\nPDF\nHTML"
+  },
+  {
+   "fieldname": "letter_head",
+   "fieldtype": "Link",
+   "label": "Letter Head",
+   "options": "Letter Head"
+  },
+  {
+   "fieldname": "section_break_15",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "last_sent",
+   "fieldtype": "Datetime",
+   "label": "Last Sent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "next_scheduled",
+   "fieldtype": "Datetime",
+   "label": "Next Scheduled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_18",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_sent",
+   "fieldtype": "Int",
+   "label": "Total Sent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2024-11-26 22:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Whatsapp Notify",
+ "name": "WhatsApp Scheduled Report",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

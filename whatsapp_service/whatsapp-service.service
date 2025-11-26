@@ -1,0 +1,46 @@
+[Unit]
+Description=WhatsApp Notify Service (Fast Mode)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=erpnext
+WorkingDirectory=/home/erpnext/frappe-bench/apps/whatsapp_notify/whatsapp_service
+
+# الانتظار 30 ثانية بعد بدء الشبكة لضمان الاتصال
+ExecStartPre=/bin/sleep 30
+
+# تشغيل الخدمة
+ExecStart=/home/erpnext/.nvm/versions/node/v18.20.5/bin/node /home/erpnext/frappe-bench/apps/whatsapp_notify/whatsapp_service/server-fast.js
+
+# إعادة التشغيل التلقائي
+Restart=always
+RestartSec=30
+
+# إعدادات إعادة المحاولة
+StartLimitAction=reboot
+
+# السجلات
+StandardOutput=append:/home/erpnext/frappe-bench/apps/whatsapp_notify/whatsapp_service/whatsapp.log
+StandardError=append:/home/erpnext/frappe-bench/apps/whatsapp_notify/whatsapp_service/whatsapp-error.log
+
+# متغيرات البيئة
+Environment=NODE_ENV=production
+
+# حدود الموارد
+MemoryLimit=1G
+CPUQuota=80%
+
+# الأمان
+PrivateTmp=true
+NoNewPrivileges=true
+
+# مهلة التشغيل والإيقاف
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

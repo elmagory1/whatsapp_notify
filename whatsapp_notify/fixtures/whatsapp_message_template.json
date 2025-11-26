@@ -1,0 +1,72 @@
+[
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "New Customer Welcome",
+        "template_name": "New Customer Welcome",
+        "enabled": 1,
+        "notification_type": "New Customer",
+        "reference_doctype": "Customer",
+        "message_template": "مرحباً {customer_name}! 👋\n\nنشكرك على انضمامك إلينا.\nنحن سعداء بخدمتك.\n\nرقم العميل: {name}\n\nللاستفسارات، يرجى التواصل معنا.",
+        "description": "رسالة ترحيب للعملاء الجدد"
+    },
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "New Invoice",
+        "template_name": "New Invoice",
+        "enabled": 1,
+        "notification_type": "New Invoice",
+        "reference_doctype": "Sales Invoice",
+        "message_template": "عزيزي {customer_name}،\n\nتم إصدار فاتورة جديدة:\n\n📄 رقم الفاتورة: {name}\n📅 التاريخ: {posting_date}\n💰 المبلغ الإجمالي: {grand_total} {currency}\n💳 المبلغ المستحق: {outstanding_amount} {currency}\n\nيمكنك الاطلاع على الفاتورة من خلال حسابك.\n\nشكراً لتعاملكم معنا.",
+        "description": "إشعار بإصدار فاتورة جديدة"
+    },
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "Payment Received",
+        "template_name": "Payment Received",
+        "enabled": 1,
+        "notification_type": "Payment Received",
+        "reference_doctype": "Payment Entry",
+        "message_template": "عزيزي {party_name}،\n\nتم استلام دفعتك بنجاح! ✅\n\n💰 المبلغ: {paid_amount} {paid_to_account_currency}\n📅 التاريخ: {posting_date}\n🔖 رقم الإيصال: {name}\n\nشكراً لسرعة سدادكم.",
+        "description": "إشعار باستلام دفعة"
+    },
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "Payment Reminder",
+        "template_name": "Payment Reminder",
+        "enabled": 1,
+        "notification_type": "Custom",
+        "reference_doctype": "Sales Invoice",
+        "message_template": "عزيزي {customer_name}،\n\nتذكير ودي بوجود مستحقات:\n\n📄 الفاتورة: {name}\n📅 تاريخ الاستحقاق: {due_date}\n💰 المبلغ المستحق: {outstanding_amount} {currency}\n\nنرجو التكرم بالسداد في أقرب وقت ممكن.\n\nشكراً لتفهمكم.",
+        "description": "تذكير بالدفع"
+    },
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "New Supplier Welcome",
+        "template_name": "New Supplier Welcome",
+        "enabled": 1,
+        "notification_type": "New Supplier",
+        "reference_doctype": "Supplier",
+        "message_template": "مرحباً {supplier_name}! 👋\n\nنشكرك على انضمامك كمورد لدينا.\nنتطلع للتعاون معكم.\n\n🏢 رقم المورد: {name}\n📦 مجموعة المورد: {supplier_group}\n\nللاستفسارات، يرجى التواصل معنا.",
+        "description": "رسالة ترحيب للموردين الجدد"
+    },
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "Purchase Invoice",
+        "template_name": "Purchase Invoice",
+        "enabled": 1,
+        "notification_type": "Purchase Invoice",
+        "reference_doctype": "Purchase Invoice",
+        "message_template": "عزيزنا {supplier_name}،\n\nتم إصدار فاتورة شراء جديدة:\n\n📄 رقم الفاتورة: {name}\n📅 التاريخ: {posting_date}\n💰 المبلغ الإجمالي: {grand_total} {currency}\n💳 المبلغ المستحق: {outstanding_amount} {currency}\n\nسيتم الدفع حسب الشروط المتفق عليها.\n\nشكراً لتعاونكم المستمر.",
+        "description": "إشعار بإصدار فاتورة شراء"
+    },
+    {
+        "doctype": "WhatsApp Message Template",
+        "name": "Supplier Payment",
+        "template_name": "Supplier Payment",
+        "enabled": 1,
+        "notification_type": "Supplier Payment",
+        "reference_doctype": "Payment Entry",
+        "message_template": "عزيزنا {party_name}،\n\nتم صرف دفعة نقدية لكم! ✅\n\n💰 المبلغ: {paid_amount} {paid_from_account_currency}\n📅 التاريخ: {posting_date}\n💳 طريقة الدفع: {mode_of_payment}\n🔖 رقم الإيصال: {name}\n\nشكراً لتعاونكم المستمر معنا.",
+        "description": "إشعار بصرف دفعة للمورد"
+    }
+]

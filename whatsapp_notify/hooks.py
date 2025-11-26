@@ -5,6 +5,14 @@ app_description = "ًWhatsapp Notify App."
 app_email = "elmagory@gmail.com"
 app_license = "mit"
 
+# Fixtures
+fixtures = [
+    {
+        "dt": "WhatsApp Message Template",
+        "filters": [["name", "in", ["New Customer Welcome", "New Invoice", "Payment Received", "Payment Reminder", "New Supplier Welcome", "Purchase Invoice", "Supplier Payment"]]]
+    }
+]
+
 # Apps
 # ------------------
 
@@ -83,7 +91,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "whatsapp_notify.install.before_install"
-# after_install = "whatsapp_notify.install.after_install"
+after_install = "whatsapp_notify.install.after_install"
 
 # Uninstallation
 # ------------
@@ -137,34 +145,43 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Customer": {
+		"after_insert": "whatsapp_notify.notifications.send_customer_welcome"
+	},
+	"Sales Invoice": {
+		"on_submit": "whatsapp_notify.notifications.send_invoice_notification"
+	},
+	"Payment Entry": {
+		"on_submit": [
+			"whatsapp_notify.notifications.send_payment_notification",
+			"whatsapp_notify.notifications.send_supplier_payment_notification"
+		]
+	},
+	"Supplier": {
+		"after_insert": "whatsapp_notify.notifications.send_supplier_welcome"
+	},
+	"Purchase Invoice": {
+		"on_submit": "whatsapp_notify.notifications.send_purchase_invoice_notification"
+	}
+}
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"whatsapp_notify.tasks.all"
-# 	],
-# 	"daily": [
-# 		"whatsapp_notify.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"whatsapp_notify.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"whatsapp_notify.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"whatsapp_notify.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"hourly": [
+		"whatsapp_notify.whatsapp_notify.doctype.whatsapp_scheduled_report.whatsapp_scheduled_report.send_scheduled_reports"
+	],
+	"daily": [
+		"whatsapp_notify.notifications.send_manager_daily_report",
+		"whatsapp_notify.report_scheduler.send_daily_accounts_payable"
+	],
+	"weekly": [
+		"whatsapp_notify.report_scheduler.send_weekly_accounts_receivable",
+		"whatsapp_notify.report_scheduler.send_weekly_sales_report"
+	]
+}
 
 # Testing
 # -------

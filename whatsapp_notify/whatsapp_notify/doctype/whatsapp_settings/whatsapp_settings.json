@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2024-01-01 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "service_url",
+  "column_break_3",
+  "connection_status",
+  "last_connected",
+  "section_break_5",
+  "default_country_code",
+  "send_delay",
+  "column_break_8",
+  "max_retries",
+  "retry_delay",
+  "section_break_11",
+  "enable_customer_notifications",
+  "enable_invoice_notifications",
+  "enable_payment_notifications",
+  "column_break_15",
+  "enable_statement_notifications",
+  "enable_manager_reports",
+  "enable_supplier_notifications"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "default": "http://localhost:3000",
+   "fieldname": "service_url",
+   "fieldtype": "Data",
+   "label": "WhatsApp Service URL",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "connection_status",
+   "fieldtype": "Select",
+   "label": "Connection Status",
+   "options": "Disconnected\nConnecting\nConnected\nError",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_connected",
+   "fieldtype": "Datetime",
+   "label": "Last Connected",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break",
+   "label": "Default Settings"
+  },
+  {
+   "default": "966",
+   "fieldname": "default_country_code",
+   "fieldtype": "Data",
+   "label": "Default Country Code"
+  },
+  {
+   "default": "2",
+   "description": "Delay in seconds between messages",
+   "fieldname": "send_delay",
+   "fieldtype": "Int",
+   "label": "Send Delay (seconds)"
+  },
+  {
+   "fieldname": "column_break_8",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "3",
+   "fieldname": "max_retries",
+   "fieldtype": "Int",
+   "label": "Max Retries"
+  },
+  {
+   "default": "5",
+   "description": "Delay in seconds before retry",
+   "fieldname": "retry_delay",
+   "fieldtype": "Int",
+   "label": "Retry Delay (seconds)"
+  },
+  {
+   "fieldname": "section_break_11",
+   "fieldtype": "Section Break",
+   "label": "Notification Settings"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_customer_notifications",
+   "fieldtype": "Check",
+   "label": "Enable Customer Notifications"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_invoice_notifications",
+   "fieldtype": "Check",
+   "label": "Enable Invoice Notifications"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_payment_notifications",
+   "fieldtype": "Check",
+   "label": "Enable Payment Notifications"
+  },
+  {
+   "fieldname": "column_break_15",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_statement_notifications",
+   "fieldtype": "Check",
+   "label": "Enable Statement Notifications"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_manager_reports",
+   "fieldtype": "Check",
+   "label": "Enable Manager Reports"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_supplier_notifications",
+   "fieldtype": "Check",
+   "label": "Enable Supplier Notifications"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2024-01-01 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Whatsapp Notify",
+ "name": "WhatsApp Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
