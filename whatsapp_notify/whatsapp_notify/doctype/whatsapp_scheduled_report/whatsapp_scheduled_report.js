@@ -6,15 +6,11 @@ frappe.ui.form.on('WhatsApp Scheduled Report', {
         frm.add_custom_button(__("Get WhatsApp Groups"), () => {
             frappe.call({
                 method: "whatsapp_notify.api.get_groups",
+                freeze: true,
+                freeze_message: __("Loading WhatsApp groups..."),
                 callback(r) {
                     const groups = (r.message || {}).groups || [];
-                    const content = groups.map(g => g.name + " — " + g.id).join("\n");
-                    const dialog = new frappe.ui.Dialog({
-                        title: __("WhatsApp Groups"),
-                        fields: [{fieldname: "groups", label: __("Copy group ID"), fieldtype: "Long Text", read_only: 1}]
-                    });
-                    dialog.set_value("groups", content || __("No groups found"));
-                    dialog.show();
+                    show_whatsapp_groups_dialog(frm, groups);
                 }
             });
         }, __("Actions"));
@@ -71,6 +67,122 @@ frappe.ui.form.on('WhatsApp Scheduled Report', {
 		}
 	}
 });
+
+// عرض نافذة منظمة لمجموعات واتساب مع البحث والإضافة المباشرة والنسخ
+function show_whatsapp_groups_dialog(frm, groups) {
+	const dialog = new frappe.ui.Dialog({
+		title: __('WhatsApp Groups'),
+		size: 'large',
+		fields: [
+			{
+				fieldname: 'search',
+				label: __('Search Groups'),
+				fieldtype: 'Data',
+				placeholder: __('Filter by group name or ID...')
+			},
+			{
+				fieldname: 'groups_html',
+				fieldtype: 'HTML'
+			}
+		]
+	});
+
+	const existing_ids = new Set(
+		(frm.doc.recipients || [])
+			.filter(row => row.recipient_type === 'WhatsApp Group' && row.group_id)
+			.map(row => String(row.group_id).trim())
+	);
+
+	function render_groups(query) {
+		const q = (query || '').trim().toLowerCase();
+		const filtered = groups.filter(g => {
+			const name = (g.name || '').toLowerCase();
+			const id = (g.id || '').toLowerCase();
+			return !q || name.includes(q) || id.includes(q);
+		});
+
+		const $wrapper = dialog.fields_dict.groups_html.$wrapper;
+		if (!filtered.length) {
+			$wrapper.html(`<div class="text-muted text-center" style="padding: 24px;">${__('No groups found')}</div>`);
+			return;
+		}
+
+		const rows_html = filtered.map(g => {
+			const clean_id = String(g.id || '').trim();
+			const raw_name = (g.name && String(g.name).trim()) ? String(g.name).trim() : '';
+			const display_name = raw_name
+				? `<strong>${frappe.utils.escape_html(raw_name)}</strong>`
+				: `<span class="text-muted font-italic">${__('Unnamed Group')}</span>`;
+			const already_added = existing_ids.has(clean_id);
+			const add_btn_html = already_added
+				? `<button type="button" class="btn btn-xs btn-default" disabled>${__('Added')}</button>`
+				: `<button type="button" class="btn btn-xs btn-primary wa-add-group" data-id="${frappe.utils.escape_html(clean_id)}" data-name="${frappe.utils.escape_html(raw_name || clean_id)}">${__('Add Recipient')}</button>`;
+
+			return `
+				<tr>
+					<td style="vertical-align: middle;">${display_name}</td>
+					<td style="vertical-align: middle; direction: ltr; text-align: left; font-family: monospace; font-size: 12px; color: #555;">
+						${frappe.utils.escape_html(clean_id)}
+					</td>
+					<td style="vertical-align: middle; white-space: nowrap; text-align: center;">
+						${add_btn_html}
+						<button type="button" class="btn btn-xs btn-default wa-copy-group" data-id="${frappe.utils.escape_html(clean_id)}" style="margin-inline-start: 4px;">
+							${__('Copy')}
+						</button>
+					</td>
+				</tr>
+			`;
+		}).join('');
+
+		$wrapper.html(`
+			<div style="margin-bottom: 8px; font-size: 12px;" class="text-muted">
+				${__('Total Groups: {0}', [filtered.length])}
+			</div>
+			<div style="max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color, #d1d8dd); border-radius: 6px;">
+				<table class="table table-hover table-condensed" style="margin: 0;">
+					<thead style="position: sticky; top: 0; background: var(--subtle-fg, #f7fafc); z-index: 1;">
+						<tr>
+							<th>${__('Group Name')}</th>
+							<th>${__('WhatsApp Group ID')}</th>
+							<th style="text-align: center; width: 170px;">${__('Actions')}</th>
+						</tr>
+					</thead>
+					<tbody>${rows_html}</tbody>
+				</table>
+			</div>
+		`);
+
+		$wrapper.find('.wa-copy-group').on('click', function() {
+			const gid = $(this).attr('data-id');
+			frappe.utils.copy_to_clipboard(gid);
+			frappe.show_alert({message: __('Group ID copied'), indicator: 'green'}, 3);
+		});
+
+		$wrapper.find('.wa-add-group').on('click', function() {
+			const $btn = $(this);
+			const gid = $btn.attr('data-id');
+			const gname = $btn.attr('data-name');
+			if (existing_ids.has(gid)) return;
+
+			const row = frm.add_child('recipients');
+			row.recipient_type = 'WhatsApp Group';
+			row.recipient_name = gname;
+			row.group_id = gid;
+			frm.refresh_field('recipients');
+			existing_ids.add(gid);
+
+			$btn.removeClass('btn-primary').addClass('btn-default').prop('disabled', true).text(__('Added'));
+			frappe.show_alert({message: __('Group added to recipients'), indicator: 'green'}, 3);
+		});
+	}
+
+	dialog.fields_dict.search.$input.on('input', function() {
+		render_groups($(this).val());
+	});
+
+	dialog.show();
+	render_groups('');
+}
 
 // دالة إرسال التقرير الآن
 function send_report_now(frm) {

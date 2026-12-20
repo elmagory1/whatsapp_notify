@@ -285,9 +285,17 @@ app.get('/groups', async (req, res) => {
     if (!getIsReady()) return res.status(503).json({success: false, message: 'WhatsApp not ready'});
     try {
         const chats = await getClient().getChats();
-        res.json({success: true, groups: chats.filter(c => c && c.isGroup && c.id && c.id._serialized).map(c => ({
-            id: c.id._serialized, name: c.name
-        }))});
+        const groups = chats
+            .filter(c => c && c.isGroup && c.id && c.id._serialized)
+            .map(c => ({
+                id: c.id._serialized,
+                name: String(c.name || (c.groupMetadata && c.groupMetadata.subject) || '').trim()
+            }))
+            .sort((a, b) => {
+                if (Boolean(a.name) !== Boolean(b.name)) return a.name ? -1 : 1;
+                return a.name.localeCompare(b.name, 'ar');
+            });
+        res.json({success: true, groups});
     } catch (error) {
         res.status(502).json({success: false, message: 'Could not fetch groups'});
     }
