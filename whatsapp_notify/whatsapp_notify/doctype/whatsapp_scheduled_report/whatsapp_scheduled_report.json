@@ -113,7 +113,7 @@
   },
   {
    "default": "XLSX",
-   "description": "XLSX and CSV formats work best for WhatsApp attachments",
+   "description": "Send an actual attachment. PDF, XLSX, CSV and HTML supported.",
    "fieldname": "file_format",
    "fieldtype": "Select",
    "label": "File Format",
@@ -162,7 +162,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-11-26 22:30:00.000000",
+ "modified": "2026-12-20 19:45:00.000000",
  "modified_by": "Administrator",
  "module": "Whatsapp Notify",
  "name": "WhatsApp Scheduled Report",

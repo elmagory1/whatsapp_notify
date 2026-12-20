@@ -6,16 +6,18 @@ from frappe import _
 from frappe.model.document import Document
 import requests
 import json
+from whatsapp_notify.transport import service_base_url, service_headers, require_system_manager
 
 class WhatsAppSettings(Document):
     def validate(self):
         if self.enabled:
+            service_base_url(self.service_url)
             self.check_connection()
     
     def check_connection(self):
         """Check connection to WhatsApp service"""
         try:
-            response = requests.get(f"{self.service_url}/health", timeout=5)
+            response = requests.get(f"{service_base_url(self.service_url)}/health", timeout=5, allow_redirects=False)
             if response.status_code == 200:
                 data = response.json()
                 if data.get('whatsapp_ready'):
@@ -34,15 +36,25 @@ class WhatsAppSettings(Document):
 @frappe.whitelist()
 def get_qr_code():
     """Get QR code for WhatsApp authentication"""
+    require_system_manager()
     settings = frappe.get_single("WhatsApp Settings")
     
     if not settings.enabled:
         frappe.throw(_("WhatsApp is not enabled"))
     
     try:
-        response = requests.get(f"{settings.service_url}/qr", timeout=10)
+        response = requests.get(f"{service_base_url(settings.service_url)}/qr", headers=service_headers(), timeout=10, allow_redirects=False)
         if response.status_code == 200:
-            return response.json()
+            data = response.json()
+            if data.get("qr_code"):
+                import base64
+                from io import BytesIO
+                import pyqrcode
+                qr = pyqrcode.create(data["qr_code"])
+                output = BytesIO()
+                qr.svg(output, scale=8)
+                data["qr_image"] = base64.b64encode(output.getvalue()).decode("ascii")
+            return data
         else:
             frappe.throw(_("Failed to get QR code"))
     except Exception as e:
@@ -52,10 +64,11 @@ def get_qr_code():
 @frappe.whitelist()
 def test_connection():
     """Test connection to WhatsApp service"""
+    require_system_manager()
     settings = frappe.get_single("WhatsApp Settings")
     
     try:
-        response = requests.get(f"{settings.service_url}/health", timeout=5)
+        response = requests.get(f"{service_base_url(settings.service_url)}/health", timeout=5, allow_redirects=False)
         if response.status_code == 200:
             data = response.json()
             return {

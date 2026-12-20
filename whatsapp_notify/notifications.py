@@ -17,8 +17,8 @@ def send_customer_welcome(doc, method=None):
         phone = None
         if doc.mobile_no:
             phone = doc.mobile_no
-        elif doc.primary_contact:
-            phone = get_phone_from_contact(doc.primary_contact)
+        elif doc.get("customer_primary_contact") or doc.get("supplier_primary_contact") or doc.get("primary_contact"):
+            phone = get_phone_from_contact(doc.get("customer_primary_contact") or doc.get("supplier_primary_contact") or doc.get("primary_contact"))
         
         if not phone:
             return
@@ -41,7 +41,7 @@ def send_customer_welcome(doc, method=None):
 
 للاستفسارات، يرجى التواصل معنا."""
             
-            from whatsapp_notify.api import send_message
+            from whatsapp_notify.api import _send_message as send_message
             send_message(
                 phone=phone,
                 message=message,
@@ -67,8 +67,8 @@ def send_invoice_notification(doc, method=None):
         
         if customer.mobile_no:
             phone = customer.mobile_no
-        elif customer.primary_contact:
-            phone = get_phone_from_contact(customer.primary_contact)
+        elif customer.get("customer_primary_contact") or customer.get("primary_contact"):
+            phone = get_phone_from_contact(customer.get("customer_primary_contact") or customer.get("primary_contact"))
         
         if not phone:
             return
@@ -95,7 +95,7 @@ def send_invoice_notification(doc, method=None):
 
 شكراً لتعاملكم معنا."""
             
-            from whatsapp_notify.api import send_message
+            from whatsapp_notify.api import _send_message as send_message
             send_message(
                 phone=phone,
                 message=message,
@@ -124,8 +124,8 @@ def send_payment_notification(doc, method=None):
         
         if customer.mobile_no:
             phone = customer.mobile_no
-        elif customer.primary_contact:
-            phone = get_phone_from_contact(customer.primary_contact)
+        elif customer.get("customer_primary_contact") or customer.get("primary_contact"):
+            phone = get_phone_from_contact(customer.get("customer_primary_contact") or customer.get("primary_contact"))
         
         if not phone:
             return
@@ -149,7 +149,7 @@ def send_payment_notification(doc, method=None):
 
 شكراً لسرعة سدادكم."""
             
-            from whatsapp_notify.api import send_message
+            from whatsapp_notify.api import _send_message as send_message
             send_message(
                 phone=phone,
                 message=message,
@@ -174,8 +174,8 @@ def send_monthly_statement(customer_name, from_date, to_date):
         
         if customer.mobile_no:
             phone = customer.mobile_no
-        elif customer.primary_contact:
-            phone = get_phone_from_contact(customer.primary_contact)
+        elif customer.get("customer_primary_contact") or customer.get("primary_contact"):
+            phone = get_phone_from_contact(customer.get("customer_primary_contact") or customer.get("primary_contact"))
         
         if not phone:
             return
@@ -212,7 +212,7 @@ def send_monthly_statement(customer_name, from_date, to_date):
 
 شكراً لتعاملكم المستمر."""
         
-        from whatsapp_notify.api import send_message
+        from whatsapp_notify.api import _send_message as send_message
         send_message(
             phone=phone,
             message=message,
@@ -276,7 +276,7 @@ def send_manager_daily_report():
             fields=["name", "mobile_no"]
         )
         
-        from whatsapp_notify.api import send_message
+        from whatsapp_notify.api import _send_message as send_message
         for manager in managers:
             if manager.mobile_no:
                 send_message(
@@ -300,8 +300,8 @@ def send_supplier_welcome(doc, method=None):
         phone = None
         if doc.mobile_no:
             phone = doc.mobile_no
-        elif doc.primary_contact:
-            phone = get_phone_from_contact(doc.primary_contact)
+        elif doc.get("customer_primary_contact") or doc.get("supplier_primary_contact") or doc.get("primary_contact"):
+            phone = get_phone_from_contact(doc.get("customer_primary_contact") or doc.get("supplier_primary_contact") or doc.get("primary_contact"))
         
         if not phone:
             return
@@ -325,7 +325,7 @@ def send_supplier_welcome(doc, method=None):
 
 للاستفسارات، يرجى التواصل معنا."""
             
-            from whatsapp_notify.api import send_message
+            from whatsapp_notify.api import _send_message as send_message
             send_message(
                 phone=phone,
                 message=message,
@@ -351,8 +351,8 @@ def send_purchase_invoice_notification(doc, method=None):
         
         if supplier.mobile_no:
             phone = supplier.mobile_no
-        elif supplier.primary_contact:
-            phone = get_phone_from_contact(supplier.primary_contact)
+        elif supplier.get("supplier_primary_contact") or supplier.get("primary_contact"):
+            phone = get_phone_from_contact(supplier.get("supplier_primary_contact") or supplier.get("primary_contact"))
         
         if not phone:
             return
@@ -379,7 +379,7 @@ def send_purchase_invoice_notification(doc, method=None):
 
 شكراً لتعاونكم المستمر."""
             
-            from whatsapp_notify.api import send_message
+            from whatsapp_notify.api import _send_message as send_message
             send_message(
                 phone=phone,
                 message=message,
@@ -409,8 +409,8 @@ def send_supplier_payment_notification(doc, method=None):
         
         if supplier.mobile_no:
             phone = supplier.mobile_no
-        elif supplier.primary_contact:
-            phone = get_phone_from_contact(supplier.primary_contact)
+        elif supplier.get("supplier_primary_contact") or supplier.get("primary_contact"):
+            phone = get_phone_from_contact(supplier.get("supplier_primary_contact") or supplier.get("primary_contact"))
         
         if not phone:
             return
@@ -436,7 +436,7 @@ def send_supplier_payment_notification(doc, method=None):
 
 شكراً لتعاونكم المستمر معنا."""
             
-            from whatsapp_notify.api import send_message
+            from whatsapp_notify.api import _send_message as send_message
             send_message(
                 phone=phone,
                 message=message,
@@ -447,3 +447,41 @@ def send_supplier_payment_notification(doc, method=None):
             
     except Exception as e:
         frappe.log_error(f"Supplier Payment Notification Error: {str(e)}", "WhatsApp Notifications")
+
+def enqueue_invoice_notification(doc, method=None):
+    """Queue after successful accounting transaction; no outbound call on rollback."""
+    settings = frappe.get_single("WhatsApp Settings")
+    if not settings.enabled:
+        return
+    if doc.doctype == "Sales Invoice" and not settings.enable_invoice_notifications:
+        return
+    if doc.doctype == "Purchase Invoice" and not settings.enable_supplier_notifications:
+        return
+    frappe.enqueue("whatsapp_notify.notifications.process_invoice_notification",
+                   queue="long", timeout=300, enqueue_after_commit=True,
+                   job_id=f"whatsapp_invoice:{doc.doctype}:{doc.name}",
+                   doctype=doc.doctype, name=doc.name, user=frappe.session.user)
+
+
+def process_invoice_notification(doctype, name, user):
+    previous = frappe.session.user
+    try:
+        frappe.set_user(user)
+        doc = frappe.get_doc(doctype, name)
+        doc.check_permission("read")
+        if doc.docstatus != 1:
+            return
+        notification_type = "New Invoice" if doctype == "Sales Invoice" else "Purchase Invoice"
+        if frappe.db.exists("WhatsApp Message Log", {
+            "reference_doctype": doctype,
+            "reference_name": name,
+            "notification_type": notification_type,
+            "status": ["in", ["Sent", "Pending", "Retrying"]],
+        }):
+            return
+        if doctype == "Sales Invoice":
+            send_invoice_notification(doc)
+        elif doctype == "Purchase Invoice":
+            send_purchase_invoice_notification(doc)
+    finally:
+        frappe.set_user(previous)

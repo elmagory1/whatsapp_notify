@@ -2,16 +2,25 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on('WhatsApp Settings', {
+    setup: function(frm) {
+        frm.set_query('invoice_print_format', function() {
+            return { filters: { doc_type: 'Sales Invoice', disabled: 0 } };
+        });
+        frm.set_query('purchase_invoice_print_format', function() {
+            return { filters: { doc_type: 'Purchase Invoice', disabled: 0 } };
+        });
+    },
+
     refresh: function(frm) {
         // Add custom buttons
         frm.add_custom_button(__('Test Connection'), function() {
             test_connection(frm);
         });
-        
+
         frm.add_custom_button(__('Get QR Code'), function() {
             get_qr_code(frm);
         });
-        
+
         frm.add_custom_button(__('Send Test Message'), function() {
             send_test_message(frm);
         });
@@ -58,7 +67,7 @@ function get_qr_code(frm) {
         method: 'whatsapp_notify.whatsapp_notify.doctype.whatsapp_settings.whatsapp_settings.get_qr_code',
         callback: function(r) {
             if (r.message && r.message.success) {
-                if (r.message.qr_code) {
+                if (r.message.qr_image) {
                     // Show QR code in dialog
                     let d = new frappe.ui.Dialog({
                         title: __('Scan QR Code'),
@@ -69,17 +78,17 @@ function get_qr_code(frm) {
                             }
                         ]
                     });
-                    
+
                     // Generate QR code image using API
                     let qr_html = `
                         <div style="text-align: center; padding: 20px;">
                             <p>${__('Scan this QR code with WhatsApp on your phone')}</p>
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(r.message.qr_code)}" 
+                            <img src="data:image/svg+xml;base64,${r.message.qr_image}"
                                  style="max-width: 300px; margin: 20px auto;">
                             <p class="text-muted">${__('Open WhatsApp > Settings > Linked Devices > Link a Device')}</p>
                         </div>
                     `;
-                    
+
                     d.fields_dict.qr_code_html.$wrapper.html(qr_html);
                     d.show();
                 } else {
@@ -140,6 +149,6 @@ function send_test_message(frm) {
             });
         }
     });
-    
+
     d.show();
 }

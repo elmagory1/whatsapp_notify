@@ -3,7 +3,9 @@
 
 frappe.ui.form.on('WhatsApp Message Log', {
     refresh: function(frm) {
-        if (frm.doc.status === 'Failed' && frm.doc.retry_count < 3) {
+        const err = (frm.doc.error_message || '').toLowerCase();
+        const is_uncertain = err.includes('uncertain') || err.startsWith('http 502');
+        if (frm.doc.status === 'Failed' && !frm.doc.has_attachment && !is_uncertain && frm.doc.retry_count < 3) {
             frm.add_custom_button(__('Retry Send'), function() {
                 frappe.call({
                     method: 'whatsapp_notify.api.retry_message',
@@ -12,7 +14,14 @@ frappe.ui.form.on('WhatsApp Message Log', {
                     },
                     callback: function(r) {
                         if (r.message && r.message.success) {
-                            frappe.msgprint(__('Message queued for retry'));
+                            frappe.msgprint(__('Message sent successfully'));
+                            frm.reload_doc();
+                        } else if (r.message) {
+                            frappe.msgprint({
+                                title: __('Retry Failed'),
+                                indicator: 'red',
+                                message: frappe.utils.escape_html(r.message.message || __('Retry failed'))
+                            });
                             frm.reload_doc();
                         }
                     }

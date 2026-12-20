@@ -23,7 +23,9 @@
   "error_message",
   "column_break_16",
   "retry_count",
-  "last_retry_at"
+  "last_retry_at",
+  "has_attachment",
+  "attachment_filename"
  ],
  "fields": [
   {
@@ -126,11 +128,24 @@
    "fieldname": "last_retry_at",
    "fieldtype": "Datetime",
    "label": "Last Retry At"
+  },
+  {
+   "fieldname": "has_attachment",
+   "fieldtype": "Check",
+   "label": "Has Attachment",
+   "read_only": 1,
+   "default": "0"
+  },
+  {
+   "fieldname": "attachment_filename",
+   "fieldtype": "Data",
+   "label": "Attachment Filename",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2024-01-01 00:00:00.000000",
+ "modified": "2026-12-20 19:45:00.000000",
  "modified_by": "Administrator",
  "module": "Whatsapp Notify",
  "name": "WhatsApp Message Log",
@@ -146,6 +161,16 @@
    "read": 1,
    "report": 1,
    "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
    "share": 1,
    "write": 1
   },

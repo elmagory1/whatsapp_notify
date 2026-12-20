@@ -3,6 +3,21 @@
 
 frappe.ui.form.on('WhatsApp Scheduled Report', {
 	refresh: function(frm) {
+        frm.add_custom_button(__("Get WhatsApp Groups"), () => {
+            frappe.call({
+                method: "whatsapp_notify.api.get_groups",
+                callback(r) {
+                    const groups = (r.message || {}).groups || [];
+                    const content = groups.map(g => g.name + " — " + g.id).join("\n");
+                    const dialog = new frappe.ui.Dialog({
+                        title: __("WhatsApp Groups"),
+                        fields: [{fieldname: "groups", label: __("Copy group ID"), fieldtype: "Long Text", read_only: 1}]
+                    });
+                    dialog.set_value("groups", content || __("No groups found"));
+                    dialog.show();
+                }
+            });
+        }, __("Actions"));
 		// إضافة زر "إرسال الآن" إذا كان المستند محفوظاً
 		if (!frm.is_new()) {
 			frm.add_custom_button(__('Send Now'), function() {
@@ -103,7 +118,7 @@ function send_report_now(frm) {
 							// فشل الإرسال
 							frappe.msgprint({
 								title: __('Send Failed'),
-								message: __('Error: {0}', [r.message.error || 'Unknown error']),
+								message: __('Error: {0}', [frappe.utils.escape_html(r.message.error || 'Unknown error')]),
 								indicator: 'red'
 							});
 						}
@@ -141,7 +156,7 @@ function test_filters(frm) {
 		filter_html += '<thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>';
 		
 		for (let key in filters) {
-			filter_html += `<tr><td><b>${key}</b></td><td>${filters[key]}</td></tr>`;
+			filter_html += `<tr><td><b>${frappe.utils.escape_html(String(key))}</b></td><td>${frappe.utils.escape_html(String(filters[key]))}</td></tr>`;
 		}
 		
 		filter_html += '</tbody></table>';
@@ -172,31 +187,17 @@ frappe.listview_settings['WhatsApp Scheduled Report'] = {
 			return [__('Disabled'), 'red', 'enabled,=,0'];
 		}
 	},
-	
-	onload: function(listview) {
-		// إضافة زر "Send All Now" في List View
-		listview.page.add_inner_button(__('Send All Enabled'), function() {
-			send_all_enabled_reports();
-		});
-	}
+    onload(listview) {
+        if (!(frappe.user.has_role("System Manager") || frappe.user.has_role("Accounts Manager"))) return;
+        listview.page.add_inner_button(__("Send All Enabled"), () => {
+            frappe.confirm(__("Queue all enabled reports for their configured recipients?"), () => {
+                frappe.call({
+                    method: "whatsapp_notify.whatsapp_notify.doctype.whatsapp_scheduled_report.whatsapp_scheduled_report.send_all_now",
+                    callback(r) {
+                        frappe.show_alert({message: __("Reports queued: {0}", [(r.message || {}).queued || 0]), indicator: "blue"});
+                    }
+                });
+            });
+        });
+    }
 };
-
-// دالة إرسال جميع التقارير المفعلة
-function send_all_enabled_reports() {
-	frappe.confirm(
-		__('Are you sure you want to send all enabled reports now?'),
-		function() {
-			frappe.call({
-				method: 'whatsapp_notify.whatsapp_notify.doctype.whatsapp_scheduled_report.whatsapp_scheduled_report.send_scheduled_reports',
-				freeze: true,
-				freeze_message: __('Sending all enabled reports...'),
-				callback: function(r) {
-					frappe.show_alert({
-						message: __('All enabled reports have been queued for sending.'),
-						indicator: 'green'
-					}, 5);
-				}
-			});
-		}
-	);
-}

@@ -24,7 +24,10 @@
   "column_break_15",
   "enable_statement_notifications",
   "enable_manager_reports",
-  "enable_supplier_notifications"
+  "enable_supplier_notifications",
+  "attach_invoice_pdf",
+  "invoice_print_format",
+  "purchase_invoice_print_format"
  ],
  "fields": [
   {
@@ -136,12 +139,33 @@
    "fieldname": "enable_supplier_notifications",
    "fieldtype": "Check",
    "label": "Enable Supplier Notifications"
+  },
+  {
+   "fieldname": "attach_invoice_pdf",
+   "fieldtype": "Check",
+   "label": "Attach Invoice PDF",
+   "default": "0",
+   "description": "Opt in after testing. Applies to sales and purchase invoice notifications."
+  },
+  {
+   "fieldname": "invoice_print_format",
+   "fieldtype": "Link",
+   "label": "Sales Invoice Print Format",
+   "options": "Print Format",
+   "depends_on": "attach_invoice_pdf"
+  },
+  {
+   "fieldname": "purchase_invoice_print_format",
+   "fieldtype": "Link",
+   "label": "Purchase Invoice Print Format",
+   "options": "Print Format",
+   "depends_on": "attach_invoice_pdf"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-01-01 00:00:00.000000",
+ "modified": "2026-12-20 19:45:00.000000",
  "modified_by": "Administrator",
  "module": "Whatsapp Notify",
  "name": "WhatsApp Settings",

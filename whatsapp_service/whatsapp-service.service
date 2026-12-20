@@ -21,7 +21,7 @@ Restart=always
 RestartSec=30
 
 # إعدادات إعادة المحاولة
-StartLimitAction=reboot
+StartLimitAction=none
 
 # السجلات
 StandardOutput=append:/home/erpnext/frappe-bench/apps/whatsapp_notify/whatsapp_service/whatsapp.log

@@ -2,89 +2,33 @@ const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const express = require('express');
 const bodyParser = require('body-parser');
-const cors = require('cors');
-const fs = require('fs');
-const path = require('path');
+const crypto = require('crypto');
+const { deliver } = require('./delivery');
 require('dotenv').config();
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+function createApp(options = {}) {
+    const app = express();
+    const PORT = options.port || process.env.PORT || 3000;
+    const token = options.token !== undefined ? options.token : process.env.WHATSAPP_API_KEY;
+    if (!token || token.length < 32) throw new Error('Set WHATSAPP_API_KEY (at least 32 characters)');
 
-// Middleware
-app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+    const getClient = options.getClient || (() => null);
+    const getIsReady = options.getIsReady || (() => false);
+    const getQrCode = options.getQrCode || (() => null);
+    const onLogout = options.onLogout || (() => {});
+    const MediaClass = options.MessageMedia || MessageMedia;
+    const bulkDelayMs = options.bulkDelayMs !== undefined ? options.bulkDelayMs : 2000;
 
-// WhatsApp Client
-let client;
-let isReady = false;
-let qrCode = null;
-
-// Initialize WhatsApp Client
-function initializeClient() {
-    client = new Client({
-        authStrategy: new LocalAuth({
-            dataPath: './whatsapp_session'
-        }),
-        puppeteer: {
-            headless: true,
-            args: [
-                '--no-sandbox',
-                '--disable-setuid-sandbox',
-                '--disable-dev-shm-usage',
-                '--disable-accelerated-2d-canvas',
-                '--no-first-run',
-                '--no-zygote',
-                '--disable-gpu'
-            ]
-        }
+    // Middleware
+    app.use((req, res, next) => {
+        if (req.path === '/' || req.path === '/health') return next();
+        const supplied = Buffer.from(req.get('X-Whatsapp-Key') || '');
+        const expected = Buffer.from(token);
+        if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected))
+            return res.status(401).json({success: false, message: 'Unauthorized'});
+        next();
     });
-
-    // QR Code Event
-    client.on('qr', (qr) => {
-        console.log('\n📱 QR Code received! Scan it with WhatsApp:\n');
-        qrcode.generate(qr, { small: true });
-        console.log('\n✅ QR Code is now available at: http://localhost:3000/qr\n');
-        qrCode = qr;
-        isReady = false;
-    });
-
-    // Ready Event
-    client.on('ready', () => {
-        console.log('✅ WhatsApp Client is ready!');
-        isReady = true;
-        qrCode = null;
-    });
-
-    // Authenticated Event
-    client.on('authenticated', () => {
-        console.log('✅ WhatsApp Client authenticated!');
-    });
-
-    // Authentication Failure
-    client.on('auth_failure', (msg) => {
-        console.error('❌ Authentication failure:', msg);
-        isReady = false;
-    });
-
-    // Disconnected Event
-    client.on('disconnected', (reason) => {
-        console.log('❌ WhatsApp Client disconnected:', reason);
-        isReady = false;
-        qrCode = null;
-    });
-
-    // Loading Event
-    client.on('loading_screen', (percent, message) => {
-        console.log(`⏳ Loading: ${percent}% - ${message}`);
-    });
-
-    // Initialize
-    console.log('🔄 Initializing WhatsApp Client...');
-    client.initialize().catch(err => {
-        console.error('❌ Failed to initialize WhatsApp Client:', err);
-    });
-}
+    app.use(bodyParser.json({limit: '15mb'}));
 
 // API Routes
 
@@ -266,6 +210,9 @@ app.get('/', (req, res) => {
                 if (data.whatsapp === 'ready') {
                     statusEl.textContent = '✅ متصل';
                     statusEl.style.color = '#25D366';
+                } else if (data.whatsapp === 'waiting_for_qr') {
+                    statusEl.textContent = '📱 بانتظار مسح QR';
+                    statusEl.style.color = '#FFA500';
                 } else if (data.whatsapp === 'initializing') {
                     statusEl.textContent = '⏳ جاري التهيئة';
                     statusEl.style.color = '#FFA500';
@@ -286,9 +233,13 @@ app.get('/', (req, res) => {
 
 // Health check endpoint
 app.get('/health', (req, res) => {
+    const isReady = getIsReady();
+    const qrCode = getQrCode();
     const status = {
         status: 'ok',
-        whatsapp: client ? (client.info ? 'ready' : 'initializing') : 'not_initialized',
+        whatsapp: isReady ? 'ready' : (qrCode ? 'waiting_for_qr' : 'initializing'),
+        whatsapp_ready: isReady,
+        has_qr: Boolean(qrCode),
         timestamp: new Date().toISOString()
     };
     res.json(status);
@@ -296,6 +247,8 @@ app.get('/health', (req, res) => {
 
 // Get QR Code
 app.get('/qr', (req, res) => {
+    const isReady = getIsReady();
+    const qrCode = getQrCode();
     if (isReady) {
         res.json({
             success: true,
@@ -315,150 +268,65 @@ app.get('/qr', (req, res) => {
     }
 });
 
-// Send Message
-app.post('/send', async (req, res) => {
+app.get('/groups', async (req, res) => {
+    if (!getIsReady()) return res.status(503).json({success: false, message: 'WhatsApp not ready'});
     try {
-        if (!isReady) {
-            return res.status(503).json({
-                success: false,
-                message: 'WhatsApp client is not ready. Please scan QR code first.'
-            });
-        }
-
-        const { phone, message, media_url, media_caption } = req.body;
-
-        if (!phone || !message) {
-            return res.status(400).json({
-                success: false,
-                message: 'Phone number and message are required'
-            });
-        }
-
-        // Format phone number (remove + and spaces)
-        let formattedPhone = phone.replace(/[^0-9]/g, '');
-        
-        // Add country code if not present
-        if (!formattedPhone.startsWith('966') && !formattedPhone.startsWith('20')) {
-            formattedPhone = '966' + formattedPhone; // Default to Saudi Arabia
-        }
-
-        const chatId = formattedPhone + '@c.us';
-
-        // Check if number exists on WhatsApp
-        const numberExists = await client.isRegisteredUser(chatId);
-        if (!numberExists) {
-            return res.status(404).json({
-                success: false,
-                message: 'Phone number is not registered on WhatsApp'
-            });
-        }
-
-        // Send message with or without media
-        let result;
-        if (media_url) {
-            const media = await MessageMedia.fromUrl(media_url);
-            result = await client.sendMessage(chatId, media, {
-                caption: media_caption || message
-            });
-        } else {
-            result = await client.sendMessage(chatId, message);
-        }
-
-        res.json({
-            success: true,
-            message: 'Message sent successfully',
-            message_id: result.id._serialized
-        });
-
+        const chats = await getClient().getChats();
+        res.json({success: true, groups: chats.filter(c => c && c.isGroup && c.id && c.id._serialized).map(c => ({
+            id: c.id._serialized, name: c.name
+        }))});
     } catch (error) {
-        console.error('Error sending message:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Failed to send message',
-            error: error.message
-        });
+        res.status(502).json({success: false, message: 'Could not fetch groups'});
     }
 });
 
-// Send Bulk Messages
-app.post('/send-bulk', async (req, res) => {
+// One delivery pipeline for all entry points.
+app.post('/send', async (req, res) => {
+    if (!getIsReady()) return res.status(503).json({success: false, message: 'WhatsApp not ready'});
     try {
-        if (!isReady) {
-            return res.status(503).json({
-                success: false,
-                message: 'WhatsApp client is not ready'
-            });
-        }
-
-        const { messages } = req.body;
-
-        if (!messages || !Array.isArray(messages)) {
-            return res.status(400).json({
-                success: false,
-                message: 'Messages array is required'
-            });
-        }
-
-        const results = [];
-
-        for (const msg of messages) {
-            try {
-                let formattedPhone = msg.phone.replace(/[^0-9]/g, '');
-                if (!formattedPhone.startsWith('966') && !formattedPhone.startsWith('20')) {
-                    formattedPhone = '966' + formattedPhone;
-                }
-
-                const chatId = formattedPhone + '@c.us';
-                const numberExists = await client.isRegisteredUser(chatId);
-
-                if (numberExists) {
-                    const result = await client.sendMessage(chatId, msg.message);
-                    results.push({
-                        phone: msg.phone,
-                        success: true,
-                        message_id: result.id._serialized
-                    });
-                } else {
-                    results.push({
-                        phone: msg.phone,
-                        success: false,
-                        error: 'Number not registered on WhatsApp'
-                    });
-                }
-
-                // Delay between messages to avoid spam detection
-                await new Promise(resolve => setTimeout(resolve, 2000));
-
-            } catch (error) {
-                results.push({
-                    phone: msg.phone,
-                    success: false,
-                    error: error.message
-                });
-            }
-        }
-
-        res.json({
-            success: true,
-            results: results
-        });
-
+        res.json(await deliver(getClient(), MediaClass, req.body || {}));
     } catch (error) {
-        console.error('Error sending bulk messages:', error);
-        res.status(500).json({
-            success: false,
-            message: 'Failed to send bulk messages',
-            error: error.message
-        });
+        res.status(error.status || 502).json({success: false, message: error.message || 'Delivery failed'});
     }
+});
+
+app.post('/send-bulk', async (req, res) => {
+    if (!getIsReady()) return res.status(503).json({success: false, message: 'WhatsApp not ready'});
+    const messages = req.body && req.body.messages;
+    if (!Array.isArray(messages) || !messages.length || messages.length > 100)
+        return res.status(400).json({success: false, message: 'Provide 1–100 messages'});
+    const results = [];
+    for (let i = 0; i < messages.length; i++) {
+        const msg = messages[i];
+        try {
+            if (!msg || typeof msg !== 'object') throw new Error('Invalid message entry');
+            results.push({phone: msg.phone, ...await deliver(getClient(), MediaClass, msg)});
+        } catch (error) {
+            results.push({phone: msg && msg.phone, success: false, error: error.message});
+        }
+        if (i < messages.length - 1 && bulkDelayMs > 0) {
+            await new Promise(resolve => setTimeout(resolve, bulkDelayMs));
+        }
+    }
+    res.json({success: results.every(r => r.success), results});
+});
+
+app.use((error, req, res, next) => {
+    if (error.type === 'entity.too.large')
+        return res.status(413).json({success: false, message: 'Request exceeds 15 MB'});
+    if (error.type === 'entity.parse.failed')
+        return res.status(400).json({success: false, message: 'Invalid JSON'});
+    next(error);
 });
 
 // Logout
 app.post('/logout', async (req, res) => {
     try {
-        await client.logout();
-        isReady = false;
-        qrCode = null;
+        const activeClient = getClient();
+        if (activeClient) {
+            await activeClient.logout();
+        }
+        onLogout();
         res.json({
             success: true,
             message: 'Logged out successfully'
@@ -472,17 +340,115 @@ app.post('/logout', async (req, res) => {
     }
 });
 
-// Start Server
-app.listen(PORT, () => {
-    console.log(`🚀 WhatsApp Service running on port ${PORT}`);
-    initializeClient();
-});
+    return app;
+}
 
-// Graceful Shutdown
-process.on('SIGINT', async () => {
-    console.log('Shutting down gracefully...');
-    if (client) {
-        await client.destroy();
+function startServer() {
+    const PORT = process.env.PORT || 3000;
+    let client;
+    let isReady = false;
+    let qrCode = null;
+
+    function initializeClient() {
+        client = new Client({
+            authStrategy: new LocalAuth({
+                dataPath: './whatsapp_session'
+            }),
+            puppeteer: {
+                headless: true,
+                timeout: 120000,
+                ...(process.env.CHROME_EXECUTABLE ? {executablePath: process.env.CHROME_EXECUTABLE} : {}),
+                args: [
+                    '--no-sandbox',
+                    '--disable-setuid-sandbox',
+                    '--disable-dev-shm-usage',
+                    '--disable-accelerated-2d-canvas',
+                    '--no-first-run',
+                    '--no-zygote',
+                    '--disable-gpu'
+                ]
+            }
+        });
+
+        client.on('qr', (qr) => {
+            console.log('\n📱 QR Code received! Scan it with WhatsApp:\n');
+            qrcode.generate(qr, { small: true });
+            console.log('\n✅ QR Code is now available at: http://localhost:3000/qr\n');
+            qrCode = qr;
+            isReady = false;
+        });
+
+        client.on('ready', () => {
+            console.log('✅ WhatsApp Client is ready!');
+            isReady = true;
+            qrCode = null;
+        });
+
+        client.on('authenticated', () => {
+            console.log('✅ WhatsApp Client authenticated!');
+        });
+
+        client.on('auth_failure', (msg) => {
+            console.error('❌ Authentication failure:', msg);
+            isReady = false;
+        });
+
+        client.on('disconnected', (reason) => {
+            console.log('❌ WhatsApp Client disconnected:', reason);
+            isReady = false;
+            qrCode = null;
+        });
+
+        client.on('loading_screen', (percent, message) => {
+            console.log(`⏳ Loading: ${percent}% - ${message}`);
+        });
+
+        console.log('🔄 Initializing WhatsApp Client...');
+        client.initialize().catch(err => {
+            console.error('❌ Failed to initialize WhatsApp Client:', err);
+        });
     }
-    process.exit(0);
-});
+
+    const app = createApp({
+        port: PORT,
+        getClient: () => client,
+        getIsReady: () => isReady,
+        getQrCode: () => qrCode,
+        onLogout: () => {
+            isReady = false;
+            qrCode = null;
+        }
+    });
+
+    const server = app.listen(PORT, '127.0.0.1', () => {
+        console.log(`🚀 WhatsApp Service running on port ${PORT}`);
+        initializeClient();
+    });
+
+    let shuttingDown = false;
+    async function shutdown(signal) {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        console.log(`Shutting down gracefully (${signal})...`);
+        server.close();
+        if (client) {
+            try {
+                await client.destroy();
+            } catch (err) {
+                console.error('Error destroying WhatsApp client:', err);
+            }
+        }
+        process.exit(0);
+    }
+
+    process.on('SIGINT', () => shutdown('SIGINT'));
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+    return { app, server };
+}
+
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = { createApp, startServer };

@@ -10,7 +10,8 @@
   "phone_number",
   "column_break_3",
   "recipient_name",
-  "company"
+  "company",
+  "group_id"
  ],
  "fields": [
   {
@@ -19,7 +20,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Recipient Type",
-   "options": "Phone Number\nUser\nRole",
+   "options": "Phone Number\nUser\nRole\nWhatsApp Group",
    "reqd": 1
   },
   {
@@ -51,12 +52,19 @@
    "fieldtype": "Link",
    "label": "Company",
    "options": "Company"
+  },
+  {
+   "fieldname": "group_id",
+   "fieldtype": "Data",
+   "label": "WhatsApp Group ID",
+   "depends_on": "eval:doc.recipient_type=='WhatsApp Group'",
+   "description": "Full WhatsApp group ID ending in @g.us"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-11-26 22:30:00.000000",
+ "modified": "2026-12-20 19:45:00.000000",
  "modified_by": "Administrator",
  "module": "Whatsapp Notify",
  "name": "WhatsApp Report Recipient",

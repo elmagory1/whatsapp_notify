@@ -5,3 +5,7 @@
 tags
 node_modules
 __pycache__
+.env
+whatsapp_service/.env
+whatsapp_service/whatsapp_session/
+whatsapp_service/*.log

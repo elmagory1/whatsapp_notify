@@ -51,7 +51,7 @@ fixtures = [
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Sales Invoice": "public/js/invoice_whatsapp.js", "Purchase Invoice": "public/js/invoice_whatsapp.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -150,7 +150,7 @@ doc_events = {
 		"after_insert": "whatsapp_notify.notifications.send_customer_welcome"
 	},
 	"Sales Invoice": {
-		"on_submit": "whatsapp_notify.notifications.send_invoice_notification"
+		"on_submit": "whatsapp_notify.notifications.enqueue_invoice_notification"
 	},
 	"Payment Entry": {
 		"on_submit": [
@@ -162,7 +162,7 @@ doc_events = {
 		"after_insert": "whatsapp_notify.notifications.send_supplier_welcome"
 	},
 	"Purchase Invoice": {
-		"on_submit": "whatsapp_notify.notifications.send_purchase_invoice_notification"
+		"on_submit": "whatsapp_notify.notifications.enqueue_invoice_notification"
 	}
 }
 
@@ -175,12 +175,7 @@ scheduler_events = {
 	],
 	"daily": [
 		"whatsapp_notify.notifications.send_manager_daily_report",
-		"whatsapp_notify.report_scheduler.send_daily_accounts_payable"
 	],
-	"weekly": [
-		"whatsapp_notify.report_scheduler.send_weekly_accounts_receivable",
-		"whatsapp_notify.report_scheduler.send_weekly_sales_report"
-	]
 }
 
 # Testing
