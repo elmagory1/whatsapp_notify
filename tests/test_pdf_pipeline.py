@@ -207,7 +207,7 @@ class TestPipeline(unittest.TestCase):
         post.return_value.json.return_value = {"success": True, "data": base64.b64encode(b"%PDF-1.7-chromium").decode("ascii")}
         res = attachments.document_pdf("Sales Invoice", "INV", "Arabic", "Head")
         self.assertEqual(res, b"%PDF-1.7-chromium")
-        self.assertEqual(post.call_args[0][0], "http://127.0.0.1:3000/render-pdf")
+        self.assertEqual(post.call_args[0][0], "http://localhost:3000/render-pdf")
         frappe.get_print.side_effect = None
 
     def test_invoice_duplicate_prevention(self):
