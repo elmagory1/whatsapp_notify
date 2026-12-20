@@ -80,8 +80,10 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(attachments.document_pdf("Sales Invoice", "INV", "Arabic", "Head"), PDF)
         self.log.check_permission.assert_any_call("read")
         self.log.check_permission.assert_any_call("print")
-        frappe.get_print.assert_called_once_with("Sales Invoice", "INV", as_pdf=True,
-                                                no_letterhead=0, print_format="Arabic", letterhead="Head")
+        frappe.get_print.assert_any_call("Sales Invoice", "INV", as_pdf=False,
+                                         no_letterhead=0, print_format="Arabic", letterhead="Head")
+        frappe.get_print.assert_any_call("Sales Invoice", "INV", as_pdf=True,
+                                         no_letterhead=0, print_format="Arabic", letterhead="Head")
         self.log.check_permission.side_effect = PermissionError
         with self.assertRaises(PermissionError):
             attachments.document_pdf("Sales Invoice", "INV")
@@ -194,9 +196,19 @@ class TestPipeline(unittest.TestCase):
         post.return_value.json.return_value = {"success": True, "message_id": "pi-id"}
         response = api._send_message("218911234567", "PI", "Purchase Invoice", "PINV-1", "Purchase Invoice")
         self.assertTrue(response["success"])
-        frappe.get_print.assert_called_once_with(
+        frappe.get_print.assert_any_call(
             "Purchase Invoice", "PINV-1", as_pdf=True, no_letterhead=0, print_format="Arabic PI"
         )
+
+    @patch.object(attachments.requests, "post")
+    def test_document_pdf_prefers_chromium_when_available(self, post):
+        frappe.get_print.side_effect = lambda dt, nm, **kw: "<html><body>فاتورة</body></html>" if not kw.get("as_pdf") else PDF
+        post.return_value.status_code = 200
+        post.return_value.json.return_value = {"success": True, "data": base64.b64encode(b"%PDF-1.7-chromium").decode("ascii")}
+        res = attachments.document_pdf("Sales Invoice", "INV", "Arabic", "Head")
+        self.assertEqual(res, b"%PDF-1.7-chromium")
+        self.assertEqual(post.call_args[0][0], "http://127.0.0.1:3000/render-pdf")
+        frappe.get_print.side_effect = None
 
     def test_invoice_duplicate_prevention(self):
         notifications = importlib.import_module("whatsapp_notify.notifications")
