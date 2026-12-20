@@ -14,6 +14,7 @@ function createApp(options = {}) {
 
     const getClient = options.getClient || (() => null);
     const getIsReady = options.getIsReady || (() => false);
+    const getIsAuthenticated = options.getIsAuthenticated || (() => false);
     const getQrCode = options.getQrCode || (() => null);
     const onLogout = options.onLogout || (() => {});
     const MediaClass = options.MessageMedia || MessageMedia;
@@ -234,11 +235,13 @@ app.get('/', (req, res) => {
 // Health check endpoint
 app.get('/health', (req, res) => {
     const isReady = getIsReady();
+    const isAuthenticated = getIsAuthenticated();
     const qrCode = getQrCode();
     const status = {
         status: 'ok',
-        whatsapp: isReady ? 'ready' : (qrCode ? 'waiting_for_qr' : 'initializing'),
+        whatsapp: isReady ? 'ready' : (isAuthenticated ? 'authenticating' : (qrCode ? 'waiting_for_qr' : 'initializing')),
         whatsapp_ready: isReady,
+        whatsapp_authenticated: isAuthenticated,
         has_qr: Boolean(qrCode),
         timestamp: new Date().toISOString()
     };
@@ -248,11 +251,20 @@ app.get('/health', (req, res) => {
 // Get QR Code
 app.get('/qr', (req, res) => {
     const isReady = getIsReady();
+    const isAuthenticated = getIsAuthenticated();
     const qrCode = getQrCode();
     if (isReady) {
         res.json({
             success: true,
+            ready: true,
             message: 'WhatsApp is already connected',
+            qr_code: null
+        });
+    } else if (isAuthenticated) {
+        res.json({
+            success: true,
+            authenticating: true,
+            message: 'WhatsApp authenticated, finalizing connection...',
             qr_code: null
         });
     } else if (qrCode) {
@@ -347,6 +359,7 @@ function startServer() {
     const PORT = process.env.PORT || 3000;
     let client;
     let isReady = false;
+    let isAuthenticated = false;
     let qrCode = null;
 
     function initializeClient() {
@@ -362,9 +375,7 @@ function startServer() {
                     '--no-sandbox',
                     '--disable-setuid-sandbox',
                     '--disable-dev-shm-usage',
-                    '--disable-accelerated-2d-canvas',
                     '--no-first-run',
-                    '--no-zygote',
                     '--disable-gpu'
                 ]
             }
@@ -376,26 +387,33 @@ function startServer() {
             console.log('\n✅ QR Code is now available at: http://localhost:3000/qr\n');
             qrCode = qr;
             isReady = false;
+            isAuthenticated = false;
         });
 
         client.on('ready', () => {
             console.log('✅ WhatsApp Client is ready!');
             isReady = true;
+            isAuthenticated = true;
             qrCode = null;
         });
 
         client.on('authenticated', () => {
             console.log('✅ WhatsApp Client authenticated!');
+            isAuthenticated = true;
+            qrCode = null;
         });
 
         client.on('auth_failure', (msg) => {
             console.error('❌ Authentication failure:', msg);
             isReady = false;
+            isAuthenticated = false;
+            qrCode = null;
         });
 
         client.on('disconnected', (reason) => {
             console.log('❌ WhatsApp Client disconnected:', reason);
             isReady = false;
+            isAuthenticated = false;
             qrCode = null;
         });
 
@@ -413,9 +431,11 @@ function startServer() {
         port: PORT,
         getClient: () => client,
         getIsReady: () => isReady,
+        getIsAuthenticated: () => isAuthenticated,
         getQrCode: () => qrCode,
         onLogout: () => {
             isReady = false;
+            isAuthenticated = false;
             qrCode = null;
         }
     });

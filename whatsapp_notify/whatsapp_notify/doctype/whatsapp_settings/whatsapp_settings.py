@@ -23,7 +23,7 @@ class WhatsAppSettings(Document):
                 if data.get('whatsapp_ready'):
                     self.connection_status = "Connected"
                     self.last_connected = frappe.utils.now()
-                elif data.get('has_qr'):
+                elif data.get('whatsapp_authenticated') or data.get('has_qr'):
                     self.connection_status = "Connecting"
                 else:
                     self.connection_status = "Disconnected"
@@ -31,7 +31,7 @@ class WhatsAppSettings(Document):
                 self.connection_status = "Error"
         except Exception as e:
             self.connection_status = "Error"
-            frappe.log_error(f"WhatsApp Connection Error: {str(e)}")
+            frappe.log_error(title="WhatsApp Connection Error", message=str(e))
 
 @frappe.whitelist()
 def get_qr_code():
@@ -46,7 +46,13 @@ def get_qr_code():
         response = requests.get(f"{service_base_url(settings.service_url)}/qr", headers=service_headers(), timeout=10, allow_redirects=False)
         if response.status_code == 200:
             data = response.json()
-            if data.get("qr_code"):
+            if data.get("ready"):
+                frappe.db.set_single_value("WhatsApp Settings", {
+                    "connection_status": "Connected",
+                    "last_connected": frappe.utils.now(),
+                })
+                frappe.db.commit()
+            elif data.get("qr_code"):
                 import base64
                 from io import BytesIO
                 import pyqrcode
@@ -58,7 +64,7 @@ def get_qr_code():
         else:
             frappe.throw(_("Failed to get QR code"))
     except Exception as e:
-        frappe.log_error(f"Get QR Code Error: {str(e)}")
+        frappe.log_error(title="WhatsApp Get QR Code Error", message=str(e))
         frappe.throw(_("Failed to connect to WhatsApp service"))
 
 @frappe.whitelist()
@@ -71,10 +77,22 @@ def test_connection():
         response = requests.get(f"{service_base_url(settings.service_url)}/health", timeout=5, allow_redirects=False)
         if response.status_code == 200:
             data = response.json()
+            if data.get("whatsapp_ready"):
+                frappe.db.set_single_value("WhatsApp Settings", {
+                    "connection_status": "Connected",
+                    "last_connected": frappe.utils.now(),
+                })
+            elif data.get("whatsapp_authenticated") or data.get("has_qr"):
+                frappe.db.set_single_value("WhatsApp Settings", "connection_status", "Connecting")
+            else:
+                frappe.db.set_single_value("WhatsApp Settings", "connection_status", "Disconnected")
+            frappe.db.commit()
             return {
                 "success": True,
                 "status": data.get('status'),
+                "whatsapp": data.get('whatsapp'),
                 "whatsapp_ready": data.get('whatsapp_ready'),
+                "whatsapp_authenticated": data.get('whatsapp_authenticated'),
                 "has_qr": data.get('has_qr')
             }
         else:
