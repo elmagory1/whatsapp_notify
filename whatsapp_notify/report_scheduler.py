@@ -71,6 +71,34 @@ def _format_cell(value, fieldtype=""):
     return str(value)
 
 
+_FILTER_LABELS_AR = {
+    "company": "الشركة",
+    "fiscal_year": "السنة المالية",
+    "from_date": "من تاريخ",
+    "to_date": "إلى تاريخ",
+    "account": "الحساب",
+    "cost_center": "مركز التكلفة",
+    "project": "المشروع",
+    "party": "الطرف",
+    "party_type": "نوع الطرف",
+    "customer": "العميل",
+    "supplier": "المورد",
+    "warehouse": "المستودع",
+}
+
+
+def _format_filter_badges(filters, esc):
+    if not isinstance(filters, dict) or not filters:
+        return ""
+    items = []
+    for key, val in filters.items():
+        if val is None or val == "" or str(key).startswith("with_period_closing_entry"):
+            continue
+        label = _FILTER_LABELS_AR.get(key, str(key).replace("_", " ").title())
+        items.append(f'<span class="meta-badge"><strong>{esc(label)}:</strong> {esc(val)}</span>')
+    return "".join(items)
+
+
 def render_html(report_name, filters, headers, rows, letter_head=None, fieldtypes=None):
     def esc(value):
         return html.escape("" if value is None else str(value))
@@ -80,27 +108,49 @@ def render_html(report_name, filters, headers, rows, letter_head=None, fieldtype
         letter = frappe.get_doc("Letter Head", letter_head)
         letter.check_permission("read")
         heading = letter.content or ""
+    translated_title = frappe._(report_name) if hasattr(frappe, "_") else report_name
     cells = "".join(f"<th>{esc(label)}</th>" for label in headers)
     body_rows = []
     for row in rows:
+        first_cell = str(row[0]).strip() if row and row[0] is not None else ""
+        is_total = first_cell.lower() in ("total", "الإجمالي", "المجموع") or first_cell.startswith("Total") or first_cell.startswith("الإجمالي")
         tds = []
         for idx, value in enumerate(row):
             ft = types[idx] if idx < len(types) else ""
             formatted = _format_cell(value, ft)
             cls = ' class="num"' if ft in ("Currency", "Float", "Int", "Percent") else ""
             tds.append(f"<td{cls}>{esc(formatted)}</td>")
-        body_rows.append("<tr>" + "".join(tds) + "</tr>")
+        row_cls = ' class="total-row"' if is_total else ""
+        body_rows.append(f"<tr{row_cls}>" + "".join(tds) + "</tr>")
     body = "".join(body_rows)
     if not rows:
-        body = f'<tr><td colspan="{len(headers)}">لا توجد بيانات</td></tr>'
+        body = f'<tr><td colspan="{len(headers)}" style="text-align:center;color:#666">لا توجد بيانات</td></tr>'
+    badges = _format_filter_badges(filters, esc)
+    company_name = (filters or {}).get("company") if isinstance(filters, dict) else ""
+    company_html = f'<div class="company-name">{esc(company_name)}</div>' if company_name else ""
     return f"""<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-    <style>body{{font-family:'DejaVu Sans','Noto Naskh Arabic','Noto Sans Arabic',Tahoma,Arial,sans-serif;font-size:10pt}}
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+    body{{font-family:'Cairo','DejaVu Sans','Noto Naskh Arabic',Tahoma,Arial,sans-serif;font-size:8.5pt;color:#1f2937;margin:0;padding:0;background:#fff}}
+    .report-header{{border-bottom:2.5px solid #1a5a96;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}}
+    .report-title{{margin:0;font-size:15pt;color:#1a5a96;font-weight:700}}
+    .company-name{{font-size:10.5pt;color:#374151;font-weight:600;margin-bottom:2px}}
+    .report-date{{font-size:8.5pt;color:#6b7280}}
+    .meta-bar{{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}}
+    .meta-badge{{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;padding:3px 8px;font-size:8pt;color:#334155}}
     table{{width:100%;border-collapse:collapse;table-layout:auto}}
-    th,td{{border:1px solid #ccc;padding:5px;word-wrap:break-word;text-align:right}}
-    td.num{{direction:ltr;text-align:left;white-space:nowrap}}
-    th{{background:#e5eee9}}thead{{display:table-header-group}}tr{{page-break-inside:avoid}}
-    </style></head><body>{heading}<h2>{esc(report_name)}</h2>
-    <p>{esc(today())} | {esc(json.dumps(filters, ensure_ascii=False, default=str))}</p>
+    th,td{{border:1px solid #d1d5db;padding:4px 6px;word-wrap:break-word;text-align:right}}
+    th{{background:#1a5a96;color:#fff;font-weight:700;font-size:8.5pt;border-color:#164a7d}}
+    tbody tr:nth-child(even){{background:#f8fafc}}
+    tbody tr.total-row{{background:#e0ecff;font-weight:700;border-top:2px solid #1a5a96}}
+    td.num{{direction:ltr;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}}
+    thead{{display:table-header-group}}tr{{page-break-inside:avoid}}
+    </style></head><body>{heading}
+    <div class="report-header">
+        <div>{company_html}<h2 class="report-title">{esc(translated_title)}</h2></div>
+        <div class="report-date">تاريخ الإصدار: {esc(today())}</div>
+    </div>
+    <div class="meta-bar">{badges}</div>
     <table><thead><tr>{cells}</tr></thead><tbody>{body}</tbody></table></body></html>"""
 
 
