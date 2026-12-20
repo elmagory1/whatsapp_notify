@@ -115,6 +115,14 @@ def get_report_content_frappe_way(report_name, filters, file_format="XLSX", lett
     if kind in ("PDF", "HTML"):
         content = render_html(report_name, filters, headers, rows, letter_head, fieldtypes=fieldtypes)
         if kind == "PDF":
+            from whatsapp_notify.attachments import html_to_pdf_via_chromium
+            chromium_pdf = html_to_pdf_via_chromium(
+                content.replace("<style>", "<style>@page{size:A4 landscape;margin:10mm}", 1),
+                page_format="A4",
+                prefer_css_page_size=True,
+            )
+            if chromium_pdf:
+                return chromium_pdf
             from frappe.utils.pdf import get_pdf
             return get_pdf(content, options={"orientation": "Landscape", "page-size": "A4"})
         return content.encode("utf-8")

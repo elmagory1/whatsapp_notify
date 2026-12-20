@@ -16,6 +16,7 @@ function createApp(options = {}) {
     const getIsReady = options.getIsReady || (() => false);
     const getIsAuthenticated = options.getIsAuthenticated || (() => false);
     const getQrCode = options.getQrCode || (() => null);
+    const renderPdf = options.renderPdf || null;
     const onLogout = options.onLogout || (() => {});
     const MediaClass = options.MessageMedia || MessageMedia;
     const bulkDelayMs = options.bulkDelayMs !== undefined ? options.bulkDelayMs : 2000;
@@ -289,6 +290,65 @@ app.get('/groups', async (req, res) => {
         }))});
     } catch (error) {
         res.status(502).json({success: false, message: 'Could not fetch groups'});
+    }
+});
+
+// Render HTML to PDF using Chromium (full Arabic, RTL, Flexbox, and Web Fonts support)
+app.post('/render-pdf', async (req, res) => {
+    const body = req.body || {};
+    const html = body.html;
+    if (typeof html !== 'string' || !html.trim() || html.length > 10 * 1024 * 1024) {
+        return res.status(400).json({success: false, message: 'Provide non-empty HTML up to 10 MB'});
+    }
+    const format = typeof body.format === 'string' && body.format.length <= 20 ? body.format : 'A4';
+    const preferCssPageSize = body.prefer_css_page_size !== false;
+
+    if (renderPdf) {
+        try {
+            const pdfBuffer = await renderPdf({html, format, preferCssPageSize});
+            return res.json({success: true, data: Buffer.from(pdfBuffer).toString('base64')});
+        } catch (error) {
+            return res.status(502).json({success: false, message: error.message || 'PDF render failed'});
+        }
+    }
+
+    const activeClient = getClient();
+    const browser = activeClient && activeClient.pupBrowser;
+    if (!browser || (typeof browser.connected === 'boolean' && !browser.connected)) {
+        return res.status(503).json({success: false, message: 'Chromium browser not ready'});
+    }
+
+    let page;
+    try {
+        page = await browser.newPage();
+        await page.setRequestInterception(true);
+        page.on('request', (interceptedReq) => {
+            const reqUrl = interceptedReq.url() || '';
+            if (
+                reqUrl.startsWith('data:') ||
+                reqUrl.startsWith('about:') ||
+                reqUrl.startsWith('https://fonts.googleapis.com/') ||
+                reqUrl.startsWith('https://fonts.gstatic.com/')
+            ) {
+                interceptedReq.continue();
+            } else {
+                interceptedReq.abort();
+            }
+        });
+        await page.setContent(html, {waitUntil: 'networkidle0', timeout: 30000});
+        await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve())).catch(() => {});
+        const pdfBuffer = await page.pdf({
+            format,
+            printBackground: true,
+            preferCSSPageSize: preferCssPageSize
+        });
+        return res.json({success: true, data: Buffer.from(pdfBuffer).toString('base64')});
+    } catch (error) {
+        return res.status(502).json({success: false, message: error.message || 'PDF render failed'});
+    } finally {
+        if (page) {
+            await page.close().catch(() => {});
+        }
     }
 });
 

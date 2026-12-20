@@ -1,10 +1,14 @@
 """Generate and transport attachments without exposing public file URLs."""
 import base64
+import mimetypes
+import pathlib
 import re
 from urllib.parse import parse_qs, urlsplit, unquote
 
 import frappe
+import requests
 from frappe.utils import get_url
+from whatsapp_notify.transport import service_base_url, service_headers
 
 MAX_BYTES = 10 * 1024 * 1024
 MIMES = {
@@ -13,6 +17,19 @@ MIMES = {
     "csv": "text/csv",
     "html": "text/html",
 }
+
+_STYLESHEET_LINK_RE = re.compile(
+    r'<link\b[^>]*href=["\'](/assets/[^"\']+\.css(?:\?[^"\']*)?)["\'][^>]*>',
+    re.IGNORECASE,
+)
+_LOCAL_SRC_RE = re.compile(
+    r'(src=["\'])(/(?:files|private/files|assets)/[^"\']+)(["\'])',
+    re.IGNORECASE,
+)
+_LOCAL_CSS_URL_RE = re.compile(
+    r'url\((["\']?)(/(?:files|private/files|assets)/[^)"\']+)\1\)',
+    re.IGNORECASE,
+)
 
 
 def make_attachment(content, filename):
@@ -30,21 +47,129 @@ def make_attachment(content, filename):
             "data": base64.b64encode(content).decode("ascii")}
 
 
+def _resolve_local_path(web_path):
+    clean = unquote(web_path.split("?", 1)[0])
+    try:
+        if clean.startswith("/assets/"):
+            base = pathlib.Path(frappe.utils.get_bench_path(), "sites", "assets").resolve()
+            rel = clean[len("/assets/"):]
+        elif clean.startswith("/files/"):
+            base = pathlib.Path(frappe.get_site_path("public", "files")).resolve()
+            rel = clean[len("/files/"):]
+        elif clean.startswith("/private/files/"):
+            base = pathlib.Path(frappe.get_site_path("private", "files")).resolve()
+            rel = clean[len("/private/files/"):]
+        else:
+            return None
+        target = (base / rel).resolve()
+        target.relative_to(base)
+        return target if target.is_file() else None
+    except Exception:
+        return None
+
+
+def _file_to_data_uri(web_path):
+    target = _resolve_local_path(web_path)
+    if not target:
+        return None
+    try:
+        raw = target.read_bytes()
+        if len(raw) > 5 * 1024 * 1024:
+            return None
+        mime = mimetypes.guess_type(str(target))[0] or "application/octet-stream"
+        return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
+    except Exception:
+        return None
+
+
+def _inline_local_assets(html):
+    def replace_link(match):
+        rel_path = match.group(1)
+        target = _resolve_local_path(rel_path)
+        if not target:
+            return match.group(0)
+        try:
+            css = target.read_text(encoding="utf-8", errors="ignore")
+            return f"<style>{css}</style>"
+        except Exception:
+            return match.group(0)
+
+    def replace_src(match):
+        uri = _file_to_data_uri(match.group(2))
+        return f"{match.group(1)}{uri}{match.group(3)}" if uri else match.group(0)
+
+    def replace_css_url(match):
+        uri = _file_to_data_uri(match.group(2))
+        return f"url('{uri}')" if uri else match.group(0)
+
+    html = _STYLESHEET_LINK_RE.sub(replace_link, html)
+    html = _LOCAL_SRC_RE.sub(replace_src, html)
+    html = _LOCAL_CSS_URL_RE.sub(replace_css_url, html)
+    return html
+
+
+def html_to_pdf_via_chromium(html, page_format="A4", prefer_css_page_size=True):
+    """Render HTML to PDF via the loopback Chromium service (supports Arabic, RTL, Flexbox, Web Fonts)."""
+    if not html or not isinstance(html, str):
+        return None
+    try:
+        settings = frappe.get_single("WhatsApp Settings")
+        base = service_base_url(getattr(settings, "service_url", None))
+        headers = service_headers()
+    except Exception:
+        return None
+
+    try:
+        response = requests.post(
+            f"{base}/render-pdf",
+            json={
+                "html": _inline_local_assets(html),
+                "format": page_format,
+                "prefer_css_page_size": bool(prefer_css_page_size),
+            },
+            headers=headers,
+            timeout=45,
+            allow_redirects=False,
+        )
+        if response.status_code != 200:
+            return None
+        payload = response.json()
+        if not payload.get("success") or not payload.get("data"):
+            return None
+        pdf_bytes = base64.b64decode(payload["data"])
+        if pdf_bytes.startswith(b"%PDF-"):
+            return pdf_bytes
+    except Exception:
+        return None
+    return None
+
+
 def document_pdf(doctype, name, print_format=None, letter_head=None):
     doc = frappe.get_doc(doctype, name)
     doc.check_permission("read")
     doc.check_permission("print")
-    options = {"as_pdf": True, "no_letterhead": 0}
+    base_options = {"no_letterhead": 0}
     if print_format:
         if print_format != "Standard":
             pf = frappe.get_doc("Print Format", print_format)
             if pf.doc_type != doctype or pf.disabled:
                 raise ValueError("Print format does not belong to this document type or is disabled")
-        options["print_format"] = print_format
+        base_options["print_format"] = print_format
     if letter_head:
         frappe.get_doc("Letter Head", letter_head).check_permission("read")
-        options["letterhead"] = letter_head
-    return frappe.get_print(doctype, name, **options)
+        base_options["letterhead"] = letter_head
+
+    # Prefer Chromium rendering so Arabic, RTL, Flexbox, and Web Fonts match browser Print 100%.
+    try:
+        html = frappe.get_print(doctype, name, as_pdf=False, **base_options)
+        if isinstance(html, str) and html.strip():
+            chromium_pdf = html_to_pdf_via_chromium(html)
+            if chromium_pdf:
+                return chromium_pdf
+    except Exception:
+        pass
+
+    return frappe.get_print(doctype, name, as_pdf=True, **base_options)
 
 
 def resolve_file(file_url, filename=None, reference_doctype=None, reference_name=None,
