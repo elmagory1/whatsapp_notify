@@ -164,7 +164,7 @@ function send_test_message(frm) {
                 fieldname: 'message',
                 fieldtype: 'Small Text',
                 reqd: 1,
-                default: 'Hello! This is a test message from WhatsApp Notify.'
+                default: __('Hello! This is a test message from WhatsApp Notify.')
             }
         ],
         primary_action_label: __('Send'),

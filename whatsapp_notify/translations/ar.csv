@@ -1,0 +1,182 @@
+WhatsApp Notify,إشعارات واتساب
+WhatsApp Settings,إعدادات واتساب
+WhatsApp Message Log,سجل رسائل واتساب
+WhatsApp Message Template,قوالب رسائل واتساب
+WhatsApp Scheduled Report,التقارير المجدولة عبر واتساب
+WhatsApp Report Recipient,مستلمو تقارير واتساب
+Actions,إجراءات
+Already Connected,متصل بالفعل
+An error occurred while sending the report.,حدث خطأ أثناء إرسال التقرير.
+Are you sure you want to send this report now to {0} recipient(s)?,هل أنت متأكد من إرسال هذا التقرير الآن إلى {0} مستلم/مستلمين؟
+Attach Invoice PDF,إرفاق الفاتورة بصيغة PDF
+Attachment Filename,اسم ملف المرفق
+Authenticated! Finalizing WhatsApp connection...,تمت المصادقة بنجاح! جارٍ تأكيد اتصال واتساب...
+Authenticating,جارٍ المصادقة
+Available Fields,الحقول المتاحة
+CSV,CSV
+Company,الشركة
+Connected,متصل
+Connecting,جارٍ الاتصال
+Connection Failed,فشل الاتصال
+Connection Status,حالة الاتصال
+Connection Successful,تم الاتصال بنجاح
+Copy group ID,نسخ معرّف المجموعة
+Custom,مخصّص
+Daily,يومي
+Default Country Code,رمز الدولة الافتراضي
+Default Settings,الإعدادات الافتراضية
+Delay in seconds before retry,مهلة الانتظار بالثواني قبل إعادة المحاولة
+Delay in seconds between messages,مهلة الانتظار بالثواني بين الرسائل
+Description,الوصف
+Disabled,معطّل
+Disconnected,غير متصل
+Enable Customer Notifications,تفعيل إشعارات العملاء
+Enable Invoice Notifications,تفعيل إشعارات الفواتير
+Enable Manager Reports,تفعيل تقارير الإدارة
+Enable Payment Notifications,تفعيل إشعارات المدفوعات
+Enable Statement Notifications,تفعيل إشعارات كشوف الحساب
+Enable Supplier Notifications,تفعيل إشعارات الموردين
+Enabled,مفعّل
+"Enter phone number with country code (e.g., 966501234567)",أدخل رقم الهاتف مع رمز الدولة (مثال: 218911234567)
+Error,خطأ
+Error Message,رسالة الخطأ
+Error: {0},خطأ: {0}
+Failed,فشل
+Failed to connect to WhatsApp service,تعذّر الاتصال بخدمة واتساب
+Failed to get QR code,تعذّر الحصول على رمز QR
+Failed to send message,تعذّر إرسال الرسالة
+File Format,صيغة الملف
+Filters (JSON),عوامل التصفية (JSON)
+Filters Preview,معاينة عوامل التصفية
+Frequency,التكرار
+Full WhatsApp group ID ending in @g.us,معرّف مجموعة واتساب الكامل المنتهي بـ @g.us
+Generating and sending PDF...,جارٍ تجهيز وإرسال ملف PDF...
+Get QR Code,عرض رمز QR
+Get WhatsApp Groups,جلب مجموعات واتساب
+HTML,HTML
+Has Attachment,يحتوي على مرفق
+Hello! This is a test message from WhatsApp Notify.,السلام عليكم ورحمة الله وبركاته، هذه رسالة تجريبية من نظام إشعارات واتساب في ERPNext للتأكد من جاهزية الاتصال.
+Help,مساعدة
+Invalid JSON,صيغة JSON غير صالحة
+"JSON format filters for the report. Example: {""company"": ""My Company"", ""from_date"": ""2024-01-01""}","عوامل تصفية التقرير بصيغة JSON. مثال: {""company"": ""اسم الشركة"", ""from_date"": ""2026-01-01""}"
+Last Connected,آخر اتصال
+Last Error,آخر خطأ
+Last Retry At,وقت آخر إعادة محاولة
+Last Sent,آخر إرسال
+Last Sent: {0},آخر إرسال: {0}
+Letter Head,ترويسة الشركة
+Loading QR code...,جارٍ تحميل رمز QR...
+Manager Report,تقرير إداري
+Max Retries,الحد الأقصى لإعادة المحاولة
+Maximum retry attempts reached,تم الوصول إلى الحد الأقصى لعدد محاولات الإعادة
+Message,الرسالة
+Message Content,محتوى الرسالة
+Message ID,معرّف الرسالة
+Message Sent,تم إرسال الرسالة
+Message Settings,إعدادات الرسائل
+Message Template,قالب الرسالة
+Message sent successfully,تم إرسال الرسالة بنجاح
+Monthly,شهري
+Monthly Statement,كشف حساب شهري
+New Customer,عميل جديد
+New Customer Welcome,ترحيب بعميل جديد
+New Invoice,فاتورة مبيعات جديدة
+New Supplier,مورد جديد
+New Supplier Welcome,ترحيب بمورد جديد
+Next Scheduled,الموعد القادم
+Next: {0},القادم: {0}
+No Filters,بدون عوامل تصفية
+No Recipients,لا يوجد مستلمون
+No filters defined to test.,لم يتم تحديد عوامل تصفية لاختبارها.
+No groups found,لم يتم العثور على مجموعات
+Notification Settings,إعدادات الإشعارات
+Notification Type,نوع الإشعار
+Open WhatsApp > Settings > Linked Devices > Link a Device,افتح واتساب > الإعدادات > الأجهزة المرتبطة > ربط جهاز
+Opt in after testing. Applies to sales and purchase invoice notifications.,يُفعّل بعد الاختبار. ينطبق على إشعارات فواتير المبيعات والمشتريات.
+PDF,PDF
+PDF sent,تم إرسال ملف PDF بنجاح
+Payment Received,استلام دفعة
+Payment Reminder,تذكير بالسداد
+Pending,قيد الانتظار
+Phone Number,رقم الهاتف
+Phone or Group ID,رقم الهاتف أو معرّف المجموعة
+Please add at least one recipient before sending.,يرجى إضافة مستلم واحد على الأقل قبل الإرسال.
+Please find attached invoice {0}.,السلام عليكم ورحمة الله وبركاته، تجدون مرفقاً نسخة من الفاتورة رقم {0}.
+Please scan QR code to connect WhatsApp,يرجى مسح رمز QR لربط حساب واتساب
+Please wait a few seconds while WhatsApp finishes syncing.,يرجى الانتظار بضع ثوانٍ حتى يكتمل تزامن واتساب.
+Print Format,نموذج الطباعة
+Purchase Invoice,فاتورة مشتريات
+Purchase Invoice Print Format,نموذج طباعة فاتورة المشتريات
+QR Code Required,مطلوب مسح رمز QR
+QR refreshes automatically every 5 seconds until connected.,يتم تحديث رمز QR تلقائياً كل 5 ثوانٍ حتى يتم الاتصال.
+Queue all enabled reports for their configured recipients?,هل تريد جدولة إرسال جميع التقارير المفعّلة إلى المستلمين المحددين؟
+Recipient Name,اسم المستلم
+Recipient Type,نوع المستلم
+Recipients,المستلمون
+Reference,المرجع
+Reference DocType,نوع المستند المرجعي
+Reference Name,رقم المستند المرجعي
+Refresh QR,تحديث الرمز
+Report Filters,عوامل تصفية التقرير
+Report Name,اسم التقرير
+Report Type,نوع التقرير
+"Report sent successfully! Sent: {0}, Failed: {1}",تم إرسال التقرير بنجاح! تم الإرسال: {0}، فشل: {1}
+Reports queued: {0},التقارير المجدولة للإرسال: {0}
+Retry Count,عدد محاولات الإعادة
+Retry Delay (seconds),مهلة إعادة المحاولة (بالثواني)
+Retry Failed,فشلت إعادة الإرسال
+Retry Send,إعادة الإرسال
+Retry failed,فشلت إعادة الإرسال
+Retrying,جارٍ إعادة الإرسال
+Role,الدور
+Sales Invoice Print Format,نموذج طباعة فاتورة المبيعات
+Scan QR Code,مسح رمز QR
+Scan this QR code with WhatsApp on your phone,امسح رمز QR التالي عبر تطبيق واتساب على هاتفك
+Scheduled Report,تقرير مجدول
+Send,إرسال
+Send All Enabled,إرسال جميع التقارير المفعّلة
+Send Delay (seconds),الفاصل الزمني بين الرسائل (بالثواني)
+Send Failed,فشل الإرسال
+Send Now,إرسال الآن
+Send PDF to WhatsApp,إرسال ملف PDF عبر واتساب
+Send Test Message,إرسال رسالة تجريبية
+Send Time,وقت الإرسال
+Send WhatsApp PDF,إرسال PDF عبر واتساب
+"Send an actual attachment. PDF, XLSX, CSV and HTML supported.",إرسال مرفق فعلي بصيغة PDF أو XLSX أو CSV أو HTML.
+Send failed,فشل الإرسال
+Send this financial document to the specified recipient?,هل أنت متأكد من إرسال هذا المستند المالي إلى المستلم المحدد؟
+Sending WhatsApp Report...,جارٍ إرسال تقرير واتساب...
+Sending report...,جارٍ إرسال التقرير...
+Sent,تم الإرسال
+Sent At,وقت الإرسال
+Service Running,الخدمة تعمل
+Service is running and initializing WhatsApp client...,الخدمة تعمل وجارٍ تهيئة عميل واتساب...
+Status,الحالة
+Supplier Payment,صرف دفعة لمورد
+Technical Details,التفاصيل التقنية
+Template Name,اسم القالب
+Template is not enabled,القالب غير مفعّل
+Test Connection,اختبار الاتصال
+Test Filters,اختبار عوامل التصفية
+Test message sent successfully!,تم إرسال الرسالة التجريبية بنجاح!
+The filters field contains invalid JSON: {0},حقل عوامل التصفية يحتوي على صيغة JSON غير صالحة: {0}
+Time to send the report (24-hour format),وقت إرسال التقرير (بنظام 24 ساعة)
+Total Sent,إجمالي المُرسَل
+Total Sent: {0},إجمالي المُرسَل: {0}
+"Use {field_name} for dynamic fields. Example: Hello {customer_name}, your invoice {name} is ready.",استخدم {field_name} للحقول الديناميكية. مثال: مرحباً {customer_name}، فاتورتك رقم {name} جاهزة.
+"Use {report_name}, {date}, {format}, {summary} as placeholders",استخدم المتغيرات {report_name} و{date} و{format} و{summary} داخل نص الرسالة
+User,مستخدم
+View Reference,عرض المستند المرجعي
+Waiting for QR code...,بانتظار تجهيز رمز QR...
+Weekly,أسبوعي
+WhatsApp Group,مجموعة واتساب
+WhatsApp Group ID,معرّف مجموعة واتساب
+WhatsApp Groups,مجموعات واتساب
+WhatsApp Notify installed successfully! Please configure WhatsApp Settings.,تم تثبيت تطبيق إشعارات واتساب بنجاح! يرجى ضبط إعدادات واتساب.
+WhatsApp Service URL,رابط خدمة واتساب
+"WhatsApp authenticated, finalizing connection...",تمت مصادقة واتساب، جارٍ تأكيد الاتصال...
+"WhatsApp authenticated. Finalizing connection, please check again in a few seconds.",تمت مصادقة واتساب وجارٍ تأكيد الاتصال، يرجى المحاولة مرة أخرى بعد بضع ثوانٍ.
+WhatsApp is already connected,واتساب متصل بالفعل
+WhatsApp is connected and ready!,واتساب متصل وجاهز للإرسال!
+WhatsApp is not enabled,تطبيق واتساب غير مفعّل
+XLSX,XLSX

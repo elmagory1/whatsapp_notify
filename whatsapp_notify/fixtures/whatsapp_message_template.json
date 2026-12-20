@@ -6,8 +6,8 @@
         "enabled": 1,
         "notification_type": "New Customer",
         "reference_doctype": "Customer",
-        "message_template": "مرحباً {customer_name}! 👋\n\nنشكرك على انضمامك إلينا.\nنحن سعداء بخدمتك.\n\nرقم العميل: {name}\n\nللاستفسارات، يرجى التواصل معنا.",
-        "description": "رسالة ترحيب للعملاء الجدد"
+        "message_template": "السادة / *{customer_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nيسعدنا الترحيب بكم وانضمامكم إلى قائمة عملائنا الكرام، ونتطلع إلى تقديم أفضل مستوى من الخدمة لكم.\n\n*بيانات الحساب:*\n• رقم العميل: `{name}`\n\nنحن في خدمتكم دائماً لأي استفسار أو طلب.\nوتفضلوا بقبول فائق الاحترام والتقدير.",
+        "description": "رسالة ترحيب احترافية للعملاء الجدد عند تسجيلهم في النظام"
     },
     {
         "doctype": "WhatsApp Message Template",
@@ -16,8 +16,8 @@
         "enabled": 1,
         "notification_type": "New Invoice",
         "reference_doctype": "Sales Invoice",
-        "message_template": "عزيزي {customer_name}،\n\nتم إصدار فاتورة جديدة:\n\n📄 رقم الفاتورة: {name}\n📅 التاريخ: {posting_date}\n💰 المبلغ الإجمالي: {grand_total} {currency}\n💳 المبلغ المستحق: {outstanding_amount} {currency}\n\nيمكنك الاطلاع على الفاتورة من خلال حسابك.\n\nشكراً لتعاملكم معنا.",
-        "description": "إشعار بإصدار فاتورة جديدة"
+        "message_template": "السادة / *{customer_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nنحيطكم علماً بإصدار فاتورة مبيعات جديدة لحسابكم وفق التفاصيل التالية:\n\n*تفاصيل الفاتورة:*\n• رقم الفاتورة: `{name}`\n• تاريخ الإصدار: {posting_date}\n• الإجمالي: *{grand_total} {currency}*\n• المبلغ المستحق: *{outstanding_amount} {currency}*\n\nتجدون نسخة من الفاتورة مرفقة بهذه الرسالة (إن كان إرفاق PDF مفعّلاً).\nنشكر لكم ثقتكم وحسن تعاملكم معنا.",
+        "description": "إشعار احترافي للعميل عند اعتماد فاتورة مبيعات جديدة"
     },
     {
         "doctype": "WhatsApp Message Template",
@@ -26,8 +26,8 @@
         "enabled": 1,
         "notification_type": "Payment Received",
         "reference_doctype": "Payment Entry",
-        "message_template": "عزيزي {party_name}،\n\nتم استلام دفعتك بنجاح! ✅\n\n💰 المبلغ: {paid_amount} {paid_to_account_currency}\n📅 التاريخ: {posting_date}\n🔖 رقم الإيصال: {name}\n\nشكراً لسرعة سدادكم.",
-        "description": "إشعار باستلام دفعة"
+        "message_template": "السادة / *{party_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nنؤكد لكم استلام دفعتكم وقيدها في حسابكم بنجاح وفق البيانات التالية:\n\n*تفاصيل سند القبض:*\n• رقم السند: `{name}`\n• تاريخ القيد: {posting_date}\n• المبلغ المستلم: *{paid_amount} {paid_to_account_currency}*\n\nنشكركم على التزامكم وحسن تعاونكم معنا.\nوتفضلوا بقبول فائق الاحترام والتقدير.",
+        "description": "إشعار تأكيد استلام دفعة من العميل"
     },
     {
         "doctype": "WhatsApp Message Template",
@@ -36,8 +36,8 @@
         "enabled": 1,
         "notification_type": "Custom",
         "reference_doctype": "Sales Invoice",
-        "message_template": "عزيزي {customer_name}،\n\nتذكير ودي بوجود مستحقات:\n\n📄 الفاتورة: {name}\n📅 تاريخ الاستحقاق: {due_date}\n💰 المبلغ المستحق: {outstanding_amount} {currency}\n\nنرجو التكرم بالسداد في أقرب وقت ممكن.\n\nشكراً لتفهمكم.",
-        "description": "تذكير بالدفع"
+        "message_template": "السادة / *{customer_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nنود تذكيركم بلطف بوجود مبلغ مستحق على الفاتورة التالية:\n\n*تفاصيل الاستحقاق:*\n• رقم الفاتورة: `{name}`\n• تاريخ الاستحقاق: {due_date}\n• المبلغ المستحق: *{outstanding_amount} {currency}*\n\nنرجو التكرم بتسوية المبلغ في أقرب وقت ممكن، وفي حال تم السداد مسبقاً يرجى تجاهل هذه الرسالة أو موافاتنا بإيصال التحويل.\nشاكرين لكم حسن تعاونكم وتفهمكم.",
+        "description": "رسالة تذكير مهنية بموعد سداد الفواتير المستحقة"
     },
     {
         "doctype": "WhatsApp Message Template",
@@ -46,8 +46,8 @@
         "enabled": 1,
         "notification_type": "New Supplier",
         "reference_doctype": "Supplier",
-        "message_template": "مرحباً {supplier_name}! 👋\n\nنشكرك على انضمامك كمورد لدينا.\nنتطلع للتعاون معكم.\n\n🏢 رقم المورد: {name}\n📦 مجموعة المورد: {supplier_group}\n\nللاستفسارات، يرجى التواصل معنا.",
-        "description": "رسالة ترحيب للموردين الجدد"
+        "message_template": "السادة / *{supplier_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nيسعدنا اعتمادكم كمورد رسمي لدينا، ونتطلع إلى شراكة عمل مثمرة ومستمرة معكم.\n\n*بيانات المورد:*\n• رقم المورد: `{name}`\n• مجموعة المورد: {supplier_group}\n\nلأي استفسار أو تنسيق، يرجى التواصل مع إدارة المشتريات.\nوتفضلوا بقبول فائق الاحترام والتقدير.",
+        "description": "رسالة ترحيب احترافية للموردين الجدد عند تسجيلهم"
     },
     {
         "doctype": "WhatsApp Message Template",
@@ -56,8 +56,8 @@
         "enabled": 1,
         "notification_type": "Purchase Invoice",
         "reference_doctype": "Purchase Invoice",
-        "message_template": "عزيزنا {supplier_name}،\n\nتم إصدار فاتورة شراء جديدة:\n\n📄 رقم الفاتورة: {name}\n📅 التاريخ: {posting_date}\n💰 المبلغ الإجمالي: {grand_total} {currency}\n💳 المبلغ المستحق: {outstanding_amount} {currency}\n\nسيتم الدفع حسب الشروط المتفق عليها.\n\nشكراً لتعاونكم المستمر.",
-        "description": "إشعار بإصدار فاتورة شراء"
+        "message_template": "السادة / *{supplier_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nنحيطكم علماً باعتماد وقيد فاتورة المشتريات التالية في نظامنا:\n\n*تفاصيل الفاتورة:*\n• رقم الفاتورة: `{name}`\n• تاريخ القيد: {posting_date}\n• الإجمالي: *{grand_total} {currency}*\n• المبلغ المستحق: *{outstanding_amount} {currency}*\n\nسيتم استكمال إجراءات السداد وفق الشروط المتفق عليها.\nشاكرين لكم تعاونكم المستمر.",
+        "description": "إشعار احترافي للمورد عند اعتماد فاتورة مشتريات"
     },
     {
         "doctype": "WhatsApp Message Template",
@@ -66,7 +66,7 @@
         "enabled": 1,
         "notification_type": "Supplier Payment",
         "reference_doctype": "Payment Entry",
-        "message_template": "عزيزنا {party_name}،\n\nتم صرف دفعة نقدية لكم! ✅\n\n💰 المبلغ: {paid_amount} {paid_from_account_currency}\n📅 التاريخ: {posting_date}\n💳 طريقة الدفع: {mode_of_payment}\n🔖 رقم الإيصال: {name}\n\nشكراً لتعاونكم المستمر معنا.",
-        "description": "إشعار بصرف دفعة للمورد"
+        "message_template": "السادة / *{party_name}* المحترمين،\nالسلام عليكم ورحمة الله وبركاته،\n\nنحيطكم علماً بصرف دفعة مالية لصالح حسابكم وفق التفاصيل التالية:\n\n*تفاصيل سند الصرف:*\n• رقم السند: `{name}`\n• تاريخ الصرف: {posting_date}\n• المبلغ المصروف: *{paid_amount} {paid_from_account_currency}*\n• طريقة الدفع: {mode_of_payment}\n\nشاكرين لكم حسن تعاونكم وتعاملكم المستمر معنا.\nوتفضلوا بقبول فائق الاحترام والتقدير.",
+        "description": "إشعار احترافي للمورد عند صرف دفعة مالية"
     }
 ]
