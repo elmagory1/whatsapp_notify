@@ -93,4 +93,7 @@ def create_default_templates():
                 template.insert(ignore_permissions=True)
                 frappe.db.commit()
             except Exception as e:
-                frappe.log_error(f"Error creating template {template_data['template_name']}: {str(e)}")
+                frappe.log_error(
+                    title=f"WhatsApp Template Error: {template_data['template_name']}",
+                    message=str(e),
+                )
