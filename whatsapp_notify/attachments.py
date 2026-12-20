@@ -30,6 +30,18 @@ _LOCAL_CSS_URL_RE = re.compile(
     r'url\((["\']?)(/(?:files|private/files|assets)/[^)"\']+)\1\)',
     re.IGNORECASE,
 )
+_ACTION_BANNER_RE = re.compile(
+    r'<div\b[^>]*class=["\'][^"\']*\baction-banner\b[^"\']*["\'][^>]*>.*?</div>',
+    re.IGNORECASE | re.DOTALL,
+)
+_PRINT_CLEANUP_STYLE = (
+    "<style>"
+    ".action-banner,.print-hide,.no-print{display:none!important;}"
+    "html,body{margin:0!important;padding:0!important;background:#fff!important;}"
+    ".print-format-gutter{padding:0!important;margin:0!important;background:#fff!important;}"
+    ".print-format{margin:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;}"
+    "</style>"
+)
 
 
 def make_attachment(content, filename):
@@ -105,6 +117,11 @@ def _inline_local_assets(html):
     html = _STYLESHEET_LINK_RE.sub(replace_link, html)
     html = _LOCAL_SRC_RE.sub(replace_src, html)
     html = _LOCAL_CSS_URL_RE.sub(replace_css_url, html)
+    html = _ACTION_BANNER_RE.sub("", html)
+    if "</body>" in html:
+        html = html.replace("</body>", f"{_PRINT_CLEANUP_STYLE}</body>", 1)
+    else:
+        html = f"{html}{_PRINT_CLEANUP_STYLE}"
     return html
 
 

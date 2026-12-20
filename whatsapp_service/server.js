@@ -335,6 +335,7 @@ app.post('/render-pdf', async (req, res) => {
                 interceptedReq.abort();
             }
         });
+        await page.emulateMediaType('print');
         await page.setContent(html, {waitUntil: 'networkidle0', timeout: 30000});
         await page.evaluate(() => (document.fonts ? document.fonts.ready : Promise.resolve())).catch(() => {});
         const pdfBuffer = await page.pdf({
